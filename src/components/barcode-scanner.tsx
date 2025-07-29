@@ -12,6 +12,7 @@ import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archiv
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Progress } from './ui/progress';
 import { 
     AlertDialog,
     AlertDialogAction,
@@ -60,6 +61,61 @@ type FinishedPallet = {
     skuSummary: SkuSummary;
 };
 
+const UNITS_PER_BOX = 10000;
+
+
+function SKUProgressCard({ 
+    sku, 
+    description, 
+    inbound, 
+    finishedPallets, 
+    scannedBoxes 
+}: { 
+    sku: string, 
+    description: string, 
+    inbound: InboundData, 
+    finishedPallets: FinishedPallet[], 
+    scannedBoxes: ScannedBox[] 
+}) {
+    const nfItem = inbound.receipts.find(r => r.sku === sku);
+    const expectedQuantity = nfItem ? parseInt(nfItem.quantity, 10) : 0;
+    const totalExpectedBoxes = Math.ceil(expectedQuantity / UNITS_PER_BOX);
+
+    const receivedInPallets = finishedPallets.reduce((total, pallet) => {
+        const skuData = pallet.skuSummary[sku];
+        return total + (skuData ? skuData.count : 0);
+    }, 0);
+    const receivedInCurrentBox = scannedBoxes.filter(b => b.sku === sku).length;
+    const totalReceivedBoxes = receivedInPallets + receivedInCurrentBox;
+    const remainingBoxes = totalExpectedBoxes - totalReceivedBoxes;
+    const progressPercentage = totalExpectedBoxes > 0 ? (totalReceivedBoxes / totalExpectedBoxes) * 100 : 0;
+
+    return (
+        <Card>
+            <CardHeader className="pb-4">
+                <CardTitle className="text-base">Progresso do Item</CardTitle>
+                <CardDescription className="truncate">{sku} - {description}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Progress value={progressPercentage} className="h-2" />
+                <div className="grid grid-cols-3 gap-2 text-center text-sm">
+                    <div>
+                        <p className="font-bold text-lg text-green-600">{totalReceivedBoxes}</p>
+                        <p className="text-muted-foreground">Recebidas</p>
+                    </div>
+                    <div>
+                        <p className="font-bold text-lg text-destructive">{remainingBoxes > 0 ? remainingBoxes : 0}</p>
+                        <p className="text-muted-foreground">Restantes</p>
+                    </div>
+                    <div>
+                        <p className="font-bold text-lg">{totalExpectedBoxes}</p>
+                        <p className="text-muted-foreground">Total NF</p>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 export default function BarcodeScanner() {
     const [scannedBoxes, setScannedBoxes] = useState<ScannedBox[]>([]);
@@ -116,7 +172,7 @@ export default function BarcodeScanner() {
       }
     }, [manualBarcode, inbound]);
 
-    const UNITS_PER_BOX = 10000;
+    
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
 
     const handleManualAdd = () => {
@@ -414,6 +470,15 @@ export default function BarcodeScanner() {
                                         </Button>
                                     </div>
                                 </div>
+                                {foundProduct && inbound && (
+                                    <SKUProgressCard 
+                                        sku={foundProduct.sku}
+                                        description={foundProduct.description}
+                                        inbound={inbound}
+                                        finishedPallets={finishedPallets}
+                                        scannedBoxes={scannedBoxes}
+                                    />
+                                )}
                                 <div>
                                     <Label htmlFor="found-product" className="flex items-center gap-2">
                                         <Package />
