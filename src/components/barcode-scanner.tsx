@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2, Truck, Package } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 type Receipt = {
   id: number;
