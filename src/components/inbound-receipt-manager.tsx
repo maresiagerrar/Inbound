@@ -43,12 +43,18 @@ export default function InboundReceiptManager() {
                   const cProdNode = prod.getElementsByTagName('cProd')[0];
                   const xProdNode = prod.getElementsByTagName('xProd')[0];
                   const qComNode = prod.getElementsByTagName('qCom')[0];
+                  const uComNode = prod.getElementsByTagName('uCom')[0];
                   
+                  let quantity = parseFloat(qComNode?.textContent || "0");
+                  if (uComNode?.textContent?.toUpperCase() === "MIL") {
+                    quantity *= 1000;
+                  }
+
                   return {
                     id: Math.random(),
                     sku: cProdNode ? cProdNode.textContent || "" : "",
                     description: xProdNode ? xProdNode.textContent || "" : "",
-                    quantity: qComNode ? parseFloat(qComNode.textContent || "0").toString() : "0",
+                    quantity: quantity.toString(),
                   };
                 });
                 setReceipts(extractedReceipts);
@@ -65,11 +71,18 @@ export default function InboundReceiptManager() {
               const cProd = prod.getElementsByTagName("cProd")[0]?.textContent ?? "";
               const xProd = prod.getElementsByTagName("xProd")[0]?.textContent ?? "";
               const qCom = prod.getElementsByTagName("qCom")[0]?.textContent ?? "0";
+              const uCom = prod.getElementsByTagName("uCom")[0]?.textContent ?? "";
+
+              let quantity = parseFloat(qCom);
+              if (uCom.toUpperCase() === "MIL") {
+                quantity *= 1000;
+              }
+              
               return {
                 id: Math.random(),
                 sku: cProd,
                 description: xProd,
-                quantity: parseFloat(qCom).toString(),
+                quantity: quantity.toString(),
               };
             });
             setReceipts(extractedReceipts);
