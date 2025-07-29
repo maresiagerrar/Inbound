@@ -185,16 +185,6 @@ export default function BarcodeScanner() {
         });
     };
 
-    const handleClear = () => {
-        setScannedBoxes([]);
-        setManualBarcode('');
-        setPalletStartTime(null);
-        toast({
-            title: 'Limpo',
-            description: 'A lista de caixas foi limpa.',
-        });
-    }
-
     const handleFinishPallet = () => {
         if (scannedBoxes.length === 0 || !palletStartTime) return;
 
@@ -484,10 +474,6 @@ export default function BarcodeScanner() {
                             </Card>
                         </CardContent>
                         <CardFooter className="flex flex-col sm:flex-row justify-end items-center gap-2 border-t pt-6">
-                            <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                <Trash2 className="mr-2"/>
-                                Limpar Caixas
-                            </Button>
                             <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
                                 <Archive className="mr-2"/>
                                 Finalizar Pallet
