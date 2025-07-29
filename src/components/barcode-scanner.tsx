@@ -439,7 +439,6 @@ export default function BarcodeScanner() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Archive /> Histórico de Pallets Finalizados ({finishedPallets.length})</CardTitle>
-                        <CardDescription>Resumo dos pallets já recebidos para esta NF.</CardDescription>
                     </CardHeader>
                     <CardContent className="overflow-x-auto">
                         <Table>
