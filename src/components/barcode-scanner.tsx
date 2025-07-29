@@ -63,7 +63,7 @@ export default function BarcodeScanner() {
             return;
         }
 
-        const barcode = manualBarcode.trim();
+        const barcode = `240${manualBarcode.trim()}`;
         setLastScanned(barcode);
         const newBox = { id: Date.now(), barcode };
         setScannedBoxes(prev => [...prev, newBox]);

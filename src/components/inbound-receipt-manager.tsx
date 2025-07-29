@@ -80,7 +80,7 @@ export default function InboundReceiptManager() {
 
                   return {
                     id: Math.random(),
-                    sku: cProdNode ? cProdNode.textContent || "" : "",
+                    sku: cProdNode ? `240${cProdNode.textContent || ""}` : "",
                     description: xProdNode ? xProdNode.textContent || "" : "",
                     quantity: quantity.toString(),
                   };
@@ -108,7 +108,7 @@ export default function InboundReceiptManager() {
               
               return {
                 id: Math.random(),
-                sku: cProd,
+                sku: `240${cProd}`,
                 description: xProd,
                 quantity: quantity.toString(),
               };
