@@ -265,7 +265,7 @@ export default function BarcodeScanner() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <header className="text-left">
                     <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
-                        Recebimento Manual
+                        Recebimento Inbound
                     </h1>
                     <p className="mt-2 text-base sm:text-lg text-muted-foreground">
                         Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
