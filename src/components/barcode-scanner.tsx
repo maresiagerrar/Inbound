@@ -12,6 +12,14 @@ import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archiv
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { 
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from './ui/alert-dialog';
 
 type Receipt = {
   id: number;
@@ -61,6 +69,7 @@ export default function BarcodeScanner() {
     const [foundProduct, setFoundProduct] = useState<{description: string, sku: string} | null>(null);
     const [finishedPallets, setFinishedPallets] = useState<FinishedPallet[]>([]);
     const [palletStartTime, setPalletStartTime] = useState<Date | null>(null);
+    const [skuMismatchError, setSkuMismatchError] = useState<string | null>(null);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -118,11 +127,7 @@ export default function BarcodeScanner() {
         }
         
         if (scannedBoxes.length > 0 && scannedBoxes[0].sku !== foundProduct.sku) {
-            toast({
-                variant: 'destructive',
-                title: 'Divergência de SKU',
-                description: `Este pallet só pode conter caixas do SKU ${scannedBoxes[0].sku}. Por favor, inicie um novo pallet para SKUs diferentes.`,
-            });
+            setSkuMismatchError(scannedBoxes[0].sku);
             return;
         }
 
@@ -235,6 +240,19 @@ export default function BarcodeScanner() {
 
     return (
         <div className="space-y-6">
+             <AlertDialog open={!!skuMismatchError} onOpenChange={(open) => !open && setSkuMismatchError(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-destructive">Divergência de SKU</AlertDialogTitle>
+                        <AlertDialogDescription>
+                           Este pallet só pode conter caixas do SKU <span className="font-bold">{skuMismatchError}</span>. Por favor, inicie um novo pallet para SKUs diferentes.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogAction onClick={() => setSkuMismatchError(null)}>
+                        Entendi
+                    </AlertDialogAction>
+                </AlertDialogContent>
+            </AlertDialog>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <header className="text-left">
                     <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
