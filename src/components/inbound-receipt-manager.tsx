@@ -24,7 +24,7 @@ type InboundData = {
   nfNumber: string;
   vehiclePlate: string;
   savedAt: string;
-  status: "Pendente";
+  status: "Pendente" | "Recebendo" | "Recebido";
 };
 
 export default function InboundReceiptManager() {
@@ -175,6 +175,15 @@ export default function InboundReceiptManager() {
   };
 
   const handleSave = async () => {
+    if (!accessKey || !nfNumber) {
+        toast({
+            variant: "destructive",
+            title: "Dados Incompletos",
+            description: "A Chave de Acesso e o Número da NF são obrigatórios.",
+        });
+        return;
+    }
+    
     setIsSaving(true);
     setProgress(0);
 
@@ -182,12 +191,12 @@ export default function InboundReceiptManager() {
         setProgress(prev => (prev >= 95 ? prev : prev + 5));
     }, 80);
 
-    const newInbound: Omit<InboundData, 'savedAt'> = {
+    const newInbound = {
         receipts,
         accessKey,
         nfNumber,
         vehiclePlate,
-        status: "Pendente"
+        status: "Pendente" as const
     };
 
     // Simulate API call to save data
@@ -198,6 +207,19 @@ export default function InboundReceiptManager() {
 
     try {
         const existingInbounds: InboundData[] = JSON.parse(localStorage.getItem("inbounds") || "[]");
+        
+        const isDuplicate = existingInbounds.some(inbound => inbound.accessKey === accessKey);
+        if (isDuplicate) {
+            toast({
+                variant: "destructive",
+                title: "NF Duplicada",
+                description: "Uma NF com esta Chave de Acesso já foi salva.",
+            });
+            setIsSaving(false);
+            setProgress(0);
+            return;
+        }
+
         const updatedInbounds = [...existingInbounds, { ...newInbound, savedAt: new Date().toISOString() }];
         localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
         

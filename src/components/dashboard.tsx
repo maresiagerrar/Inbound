@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Clock, Inbox, PackageCheck, ScanLine } from "lucide-react";
+import { ArrowLeft, Clock, Inbox, PackageCheck, ScanLine, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+
 
 type Receipt = {
   id: number;
@@ -20,11 +23,12 @@ type InboundData = {
   nfNumber: string;
   vehiclePlate: string;
   savedAt: string;
-  status: "Pendente";
+  status: "Pendente" | "Recebendo" | "Recebido";
 };
 
 export default function Dashboard() {
   const [inbounds, setInbounds] = useState<InboundData[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
     const savedInbounds = localStorage.getItem("inbounds");
@@ -43,6 +47,23 @@ export default function Dashboard() {
 
   const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[inbounds.length - 1].savedAt).toLocaleString() : "N/A";
 
+  const handleStartReceiving = (accessKey: string) => {
+    router.push(`/scan?accessKey=${accessKey}`);
+  };
+
+  const getStatusVariant = (status: InboundData['status']) => {
+    switch (status) {
+        case 'Pendente':
+            return 'default';
+        case 'Recebendo':
+            return 'secondary';
+        case 'Recebido':
+            return 'destructive'; // Using destructive for a visually distinct "completed" state, can be changed
+        default:
+            return 'outline';
+    }
+  }
+
   return (
     <div className="w-full">
       <div className="flex justify-between items-start mb-8 flex-wrap gap-4">
@@ -59,12 +80,6 @@ export default function Dashboard() {
             <Link href="/">
               <ArrowLeft className="mr-2" />
               Voltar para o Gerenciador
-            </Link>
-          </Button>
-           <Button asChild variant="outline">
-            <Link href="/scan">
-              <ScanLine className="mr-2" />
-              Escanear Recebimento
             </Link>
           </Button>
         </div>
@@ -85,13 +100,13 @@ export default function Dashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Quantidade Total Recebida</CardTitle>
+            <CardTitle className="text-sm font-medium">Quantidade Total em NFs</CardTitle>
             <PackageCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalQuantityReceived.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-              Soma das unidades de todos os recebimentos.
+              Soma das unidades de todas as NFs salvas.
             </p>
           </CardContent>
         </Card>
@@ -103,7 +118,7 @@ export default function Dashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{lastAllocationTime}</div>
             <p className="text-xs text-muted-foreground">
-              Data e hora do último salvamento.
+              Data e hora do último salvamento de NF.
             </p>
           </CardContent>
         </Card>
@@ -124,6 +139,7 @@ export default function Dashboard() {
                 <TableHead>Itens</TableHead>
                 <TableHead>Data de Salvamento</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-right">Ação</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -131,15 +147,25 @@ export default function Dashboard() {
                 <TableRow key={index}>
                   <TableCell>{inbound.nfNumber}</TableCell>
                   <TableCell className="font-mono text-xs">{inbound.accessKey}</TableCell>
-                  <TableCell>{inbound.vehiclePlate}</TableCell>
+                  <TableCell>{inbound.vehiclePlate || 'N/A'}</TableCell>
                   <TableCell>{inbound.receipts.length}</TableCell>
                   <TableCell>{new Date(inbound.savedAt).toLocaleString()}</TableCell>
-                  <TableCell>{inbound.status}</TableCell>
+                  <TableCell>
+                     <Badge variant={getStatusVariant(inbound.status)}>{inbound.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {inbound.status !== 'Recebido' && (
+                       <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
+                          <PlayCircle className="mr-2 h-4 w-4" />
+                          {inbound.status === 'Pendente' ? 'Iniciar Recebimento' : 'Continuar'}
+                      </Button>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
               {inbounds.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                         Nenhum recebimento salvo ainda.
                     </TableCell>
                 </TableRow>

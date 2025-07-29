@@ -1,20 +1,51 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, Plus, ScanLine, Trash2 } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+
+type InboundData = {
+  receipts: any[]; // Simplified for this component
+  accessKey: string;
+  nfNumber: string;
+  vehiclePlate: string;
+  savedAt: string;
+  status: "Pendente" | "Recebendo" | "Recebido";
+};
 
 export default function BarcodeScanner() {
     const [scannedBoxes, setScannedBoxes] = useState<{ id: number, barcode: string }[]>([]);
     const [lastScanned, setLastScanned] = useState<string>('');
     const [manualBarcode, setManualBarcode] = useState<string>('');
+    const [inbound, setInbound] = useState<InboundData | null>(null);
     const { toast } = useToast();
+    const searchParams = useSearchParams();
+    const accessKey = searchParams.get('accessKey');
+
+    useEffect(() => {
+        if (accessKey) {
+            const savedInbounds: InboundData[] = JSON.parse(localStorage.getItem("inbounds") || "[]");
+            const currentInbound = savedInbounds.find(ib => ib.accessKey === accessKey);
+            if (currentInbound) {
+                setInbound(currentInbound);
+                // If it's the first time receiving, update status
+                if (currentInbound.status === "Pendente") {
+                    const updatedInbounds = savedInbounds.map(ib => 
+                        ib.accessKey === accessKey ? { ...ib, status: "Recebendo" } : ib
+                    );
+                    localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
+                    setInbound(prev => prev ? {...prev, status: "Recebendo"} : null);
+                }
+            }
+        }
+    }, [accessKey]);
 
     const UNITS_PER_BOX = 10000;
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
@@ -50,6 +81,40 @@ export default function BarcodeScanner() {
         });
     }
 
+    const handleFinishReceiving = () => {
+        if(accessKey) {
+            const savedInbounds: InboundData[] = JSON.parse(localStorage.getItem("inbounds") || "[]");
+            const updatedInbounds = savedInbounds.map(ib => 
+                ib.accessKey === accessKey ? { ...ib, status: "Recebido" } : ib
+            );
+            localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
+            setInbound(prev => prev ? {...prev, status: "Recebido"} : null);
+            toast({
+                title: 'Recebimento Finalizado',
+                description: `O recebimento da NF ${inbound?.nfNumber} foi concluído.`,
+            });
+        }
+    }
+
+    if (!accessKey || !inbound) {
+        return (
+             <div className="text-center py-10">
+                <Alert variant="destructive">
+                    <AlertTitle>Nenhuma NF Selecionada</AlertTitle>
+                    <AlertDescription>
+                        Por favor, volte ao dashboard e selecione uma NF para iniciar o recebimento.
+                    </AlertDescription>
+                </Alert>
+                <Button asChild variant="outline" className="mt-4">
+                    <Link href="/dashboard">
+                        <ArrowLeft className="mr-2" />
+                        Voltar para o Dashboard
+                    </Link>
+                </Button>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-8">
             <div className="flex justify-between items-center">
@@ -58,7 +123,7 @@ export default function BarcodeScanner() {
                         Recebimento Manual
                     </h1>
                     <p className="mt-3 text-lg text-muted-foreground">
-                        Adicione o código de barras das caixas recebidas.
+                        Adicione o código de barras das caixas recebidas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
                     </p>
                 </header>
                  <Button asChild variant="outline">
@@ -68,6 +133,23 @@ export default function BarcodeScanner() {
                     </Link>
                 </Button>
             </div>
+
+            <Card className="bg-secondary/30">
+                <CardHeader>
+                    <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
+                </CardHeader>
+                <CardContent className="grid md:grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-center gap-2">
+                        <Hash className="text-muted-foreground" />
+                        <strong>NF:</strong><span>{inbound.nfNumber}</span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <KeyRound className="text-muted-foreground" />
+                        <strong>Chave:</strong><span className="font-mono text-xs truncate">{inbound.accessKey}</span>
+                    </div>
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -141,10 +223,14 @@ export default function BarcodeScanner() {
                         </Card>
                     </div>
                 </CardContent>
-                 <CardFooter className="flex justify-end gap-2 border-t pt-6">
-                    <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0}>
+                 <CardFooter className="flex justify-between items-center gap-2 border-t pt-6">
+                     <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0}>
                         <Trash2 className="mr-2"/>
-                        Limpar
+                        Limpar Caixas
+                    </Button>
+                    <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white">
+                        <CheckCircle className="mr-2"/>
+                        {inbound.status === 'Recebido' ? 'Recebimento Concluído' : 'Finalizar Recebimento'}
                     </Button>
                 </CardFooter>
             </Card>
