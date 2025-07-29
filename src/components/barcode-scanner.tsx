@@ -326,9 +326,6 @@ export default function BarcodeScanner() {
                                 <Plus />
                                 Adicionar Caixa
                             </CardTitle>
-                            <CardDescription>
-                                Insira o código de barras e clique em adicionar. Cada caixa representa {UNITS_PER_BOX.toLocaleString()} unidades.
-                            </CardDescription>
                         </CardHeader>
                         <CardContent className="grid lg:grid-cols-2 gap-8">
                             <div className="space-y-4">
