@@ -10,18 +10,10 @@ import { Upload, FileText, Trash2, Save, CircleX, Loader2 } from "lucide-react";
 
 type Receipt = {
   id: number;
-  accessKey: string;
-  nfNumber: string;
-  vehiclePlate: string;
+  sku: string;
+  description: string;
+  quantity: string;
 };
-
-// This is mock data to simulate what would be extracted from an Excel file.
-const DUMMY_DATA: Omit<Receipt, 'id'>[] = [
-  { accessKey: "1234 5678 9012 3456 7890 1234 5678 9012 3456 7890 1234", nfNumber: "NF-001", vehiclePlate: "ABC-1234" },
-  { accessKey: "9876 5432 1098 7654 3210 9876 5432 1098 7654 3210 9876", nfNumber: "NF-002", vehiclePlate: "XYZ-5678" },
-  { accessKey: "1122 3344 5566 7788 9900 1122 3344 5566 7788 9900 1122", nfNumber: "NF-003", vehiclePlate: "QWE-9101" },
-  { accessKey: "5555 4444 3333 2222 1111 5555 4444 3333 2222 1111 5555", nfNumber: "NF-004", vehiclePlate: "RTY-5555" },
-];
 
 export default function InboundReceiptManager() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
@@ -34,12 +26,75 @@ export default function InboundReceiptManager() {
     const file = event.target.files?.[0];
     if (file) {
       setFileName(file.name);
-      // Simulate reading excel file and extracting data
-      setReceipts(DUMMY_DATA.map(r => ({ ...r, id: Math.random() })));
-      toast({
-        title: "File Processed",
-        description: `Extracted ${DUMMY_DATA.length} records from ${file.name}. Please review the data.`,
-      });
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const content = e.target?.result as string;
+          if (file.type === "text/xml" || file.name.endsWith(".xml")) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(content, "text/xml");
+            const detElements = xmlDoc.getElementsByTagName("det");
+            if (detElements.length === 0) {
+              // Fallback for namespaced XML
+              const nfeProc = xmlDoc.getElementsByTagName('nfeProc')[0] || xmlDoc.documentElement;
+              const products = Array.from(nfeProc.getElementsByTagName('prod'));
+              if (products.length > 0) {
+                 const extractedReceipts = products.map((prod, index) => {
+                  const cProdNode = prod.getElementsByTagName('cProd')[0];
+                  const xProdNode = prod.getElementsByTagName('xProd')[0];
+                  const qComNode = prod.getElementsByTagName('qCom')[0];
+                  
+                  return {
+                    id: Math.random(),
+                    sku: cProdNode ? cProdNode.textContent || "" : "",
+                    description: xProdNode ? xProdNode.textContent || "" : "",
+                    quantity: qComNode ? parseFloat(qComNode.textContent || "0").toString() : "0",
+                  };
+                });
+                setReceipts(extractedReceipts);
+                toast({
+                  title: "File Processed",
+                  description: `Extracted ${extractedReceipts.length} records from ${file.name}. Please review the data.`,
+                });
+                return;
+              }
+            }
+
+            const extractedReceipts: Receipt[] = Array.from(detElements).map(det => {
+              const prod = det.getElementsByTagName("prod")[0];
+              const cProd = prod.getElementsByTagName("cProd")[0]?.textContent ?? "";
+              const xProd = prod.getElementsByTagName("xProd")[0]?.textContent ?? "";
+              const qCom = prod.getElementsByTagName("qCom")[0]?.textContent ?? "0";
+              return {
+                id: Math.random(),
+                sku: cProd,
+                description: xProd,
+                quantity: parseFloat(qCom).toString(),
+              };
+            });
+            setReceipts(extractedReceipts);
+            toast({
+              title: "File Processed",
+              description: `Extracted ${extractedReceipts.length} records from ${file.name}. Please review the data.`,
+            });
+          } else {
+             // Handle other file types or show error
+            toast({
+              variant: "destructive",
+              title: "Unsupported File Type",
+              description: "Please upload an XML file.",
+            });
+          }
+        } catch (error) {
+          console.error("Error parsing file:", error);
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not process the uploaded file.",
+          });
+        }
+      };
+      reader.readAsText(file);
     }
   };
 
@@ -97,7 +152,7 @@ export default function InboundReceiptManager() {
         <CardDescription>
           {receipts.length > 0
             ? `Review and edit the data extracted from "${fileName}". Click save when you're done.`
-            : "Upload an Excel file to see the receipt data here."}
+            : "Upload an XML file to see the receipt data here."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -105,13 +160,13 @@ export default function InboundReceiptManager() {
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center transition-colors hover:border-primary">
             <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-lg font-semibold text-foreground">Upload your file</h3>
-            <p className="mt-2 text-sm text-muted-foreground">Click the button to select an Excel file.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Click the button to select an XML file.</p>
             <Input
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
-              accept=".xlsx, .xls, .csv"
+              accept=".xml"
               aria-hidden="true"
             />
             <Button onClick={handleTriggerUpload} className="mt-4">
@@ -124,9 +179,9 @@ export default function InboundReceiptManager() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="font-headline text-muted-foreground">Access Key</TableHead>
-                  <TableHead className="font-headline text-muted-foreground w-[180px]">NF Number</TableHead>
-                  <TableHead className="font-headline text-muted-foreground w-[180px]">Vehicle Plate</TableHead>
+                  <TableHead className="font-headline text-muted-foreground w-[180px]">SKU</TableHead>
+                  <TableHead className="font-headline text-muted-foreground">Description</TableHead>
+                  <TableHead className="font-headline text-muted-foreground w-[150px]">Quantity</TableHead>
                   <TableHead className="w-[50px] text-right font-headline text-muted-foreground">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -135,26 +190,26 @@ export default function InboundReceiptManager() {
                   <TableRow key={receipt.id}>
                     <TableCell>
                       <Input
-                        value={receipt.accessKey}
-                        onChange={e => handleInputChange(receipt.id, 'accessKey', e.target.value)}
+                        value={receipt.sku}
+                        onChange={e => handleInputChange(receipt.id, 'sku', e.target.value)}
                         className="font-mono text-sm"
-                        aria-label={`Access key for row ${receipt.id}`}
+                        aria-label={`SKU for row ${receipt.id}`}
                       />
                     </TableCell>
                     <TableCell>
                       <Input
-                        value={receipt.nfNumber}
-                        onChange={e => handleInputChange(receipt.id, 'nfNumber', e.target.value)}
+                        value={receipt.description}
+                        onChange={e => handleInputChange(receipt.id, 'description', e.target.value)}
                         className="text-sm"
-                        aria-label={`NF number for row ${receipt.id}`}
+                        aria-label={`Description for row ${receipt.id}`}
                       />
                     </TableCell>
                     <TableCell>
                       <Input
-                        value={receipt.vehiclePlate}
-                        onChange={e => handleInputChange(receipt.id, 'vehiclePlate', e.target.value)}
+                        value={receipt.quantity}
+                        onChange={e => handleInputChange(receipt.id, 'quantity', e.target.value)}
                         className="text-sm"
-                        aria-label={`Vehicle plate for row ${receipt.id}`}
+                        aria-label={`Quantity for row ${receipt.id}`}
                       />
                     </TableCell>
                     <TableCell className="text-right">

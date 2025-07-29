@@ -9,7 +9,7 @@ export default function Home() {
             Inbound Receipt Manager
           </h1>
           <p className="mt-3 text-lg text-muted-foreground">
-            Upload your Excel file to begin processing inbound receipts.
+            Upload your XML file to begin processing inbound receipts.
           </p>
         </header>
         <InboundReceiptManager />
