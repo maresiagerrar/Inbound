@@ -38,7 +38,6 @@ type ScannedBox = {
 
 export default function BarcodeScanner() {
     const [scannedBoxes, setScannedBoxes] = useState<ScannedBox[]>([]);
-    const [lastScanned, setLastScanned] = useState<string>('');
     const [manualBarcode, setManualBarcode] = useState<string>('');
     const [inbound, setInbound] = useState<InboundData | null>(null);
     const [lpn, setLpn] = useState<string>('');
@@ -100,7 +99,6 @@ export default function BarcodeScanner() {
         }
 
         const barcode = manualBarcode.trim();
-        setLastScanned(barcode);
         const newBox: ScannedBox = { 
             id: Date.now(), 
             barcode, 
@@ -119,7 +117,6 @@ export default function BarcodeScanner() {
 
     const handleClear = () => {
         setScannedBoxes([]);
-        setLastScanned('');
         setManualBarcode('');
         toast({
             title: 'Limpo',
@@ -133,7 +130,6 @@ export default function BarcodeScanner() {
             description: `O pallet com LPN ${lpn} foi concluído.`,
         });
         setScannedBoxes([]);
-        setLastScanned('');
         setManualBarcode('');
         setFoundProduct(null);
         setLpn('');
@@ -308,10 +304,6 @@ export default function BarcodeScanner() {
                                     <div className="flex items-center justify-between">
                                         <Label className="text-muted-foreground">Unidades</Label>
                                         <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
-                                    </div>
-                                    <div>
-                                        <Label className="text-muted-foreground">Último EAN</Label>
-                                        <Input value={lastScanned} readOnly className="font-mono mt-1 text-xs" placeholder="Nenhum código adicionado" />
                                     </div>
                                 </CardContent>
                             </Card>
