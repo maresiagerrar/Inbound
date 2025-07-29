@@ -74,8 +74,8 @@ export default function InboundReceiptManager() {
                 });
                 setReceipts(extractedReceipts);
                 toast({
-                  title: "File Processed",
-                  description: `Extracted ${extractedReceipts.length} records from ${file.name}. Please review the data.`,
+                  title: "Arquivo Processado",
+                  description: `Foram extraídos ${extractedReceipts.length} registros do arquivo ${file.name}. Por favor, revise os dados.`,
                 });
                 return;
               }
@@ -102,23 +102,23 @@ export default function InboundReceiptManager() {
             });
             setReceipts(extractedReceipts);
             toast({
-              title: "File Processed",
-              description: `Extracted ${extractedReceipts.length} records from ${file.name}. Please review the data.`,
+              title: "Arquivo Processado",
+              description: `Foram extraídos ${extractedReceipts.length} registros do arquivo ${file.name}. Por favor, revise os dados.`,
             });
           } else {
              // Handle other file types or show error
             toast({
               variant: "destructive",
-              title: "Unsupported File Type",
-              description: "Please upload an XML file.",
+              title: "Tipo de Arquivo Não Suportado",
+              description: "Por favor, faça o upload de um arquivo XML.",
             });
           }
         } catch (error) {
-          console.error("Error parsing file:", error);
+          console.error("Erro ao processar o arquivo:", error);
           toast({
             variant: "destructive",
-            title: "Error",
-            description: "Could not process the uploaded file.",
+            title: "Erro",
+            description: "Não foi possível processar o arquivo enviado.",
           });
         }
       };
@@ -140,8 +140,8 @@ export default function InboundReceiptManager() {
         fileInputRef.current.value = "";
     }
     toast({
-        title: "Cleared",
-        description: "All data has been cleared.",
+        title: "Limpo",
+        description: "Todos os dados foram limpos.",
     });
   }
 
@@ -156,8 +156,8 @@ export default function InboundReceiptManager() {
   const handleDeleteRow = (id: number) => {
     setReceipts(prevReceipts => prevReceipts.filter(receipt => receipt.id !== id));
     toast({
-        title: "Row Deleted",
-        description: "The selected row has been removed.",
+        title: "Linha Apagada",
+        description: "A linha selecionada foi removida.",
     });
   };
 
@@ -168,8 +168,8 @@ export default function InboundReceiptManager() {
     console.log("Saved Data:", {receipts, accessKey, nfNumber, vehiclePlate});
     setIsSaving(false);
     toast({
-      title: "Success!",
-      description: `All ${receipts.length} receipt(s) have been saved securely.`,
+      title: "Sucesso!",
+      description: `Todos os ${receipts.length} recebimento(s) foram salvos com segurança.`,
     });
   };
 
@@ -178,20 +178,20 @@ export default function InboundReceiptManager() {
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2 text-primary">
             <FileText className="h-6 w-6" />
-            Receipt Data
+            Dados do Recebimento
         </CardTitle>
         <CardDescription>
           {receipts.length > 0
-            ? `Review and edit the data extracted from "${fileName}". Click save when you're done.`
-            : "Upload an XML file to see the receipt data here."}
+            ? `Revise e edite os dados extraídos de "${fileName}". Clique em salvar quando terminar.`
+            : "Faça o upload de um arquivo XML para ver os dados do recebimento aqui."}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {receipts.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-12 text-center transition-colors hover:border-primary">
             <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold text-foreground">Upload your file</h3>
-            <p className="mt-2 text-sm text-muted-foreground">Click the button to select an XML file.</p>
+            <h3 className="mt-4 text-lg font-semibold text-foreground">Faça o upload do seu arquivo</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Clique no botão para selecionar um arquivo XML.</p>
             <Input
               type="file"
               ref={fileInputRef}
@@ -202,7 +202,7 @@ export default function InboundReceiptManager() {
             />
             <Button onClick={handleTriggerUpload} className="mt-4">
               <Upload className="mr-2 h-4 w-4" />
-              Select File
+              Selecionar Arquivo
             </Button>
           </div>
         ) : (
@@ -211,23 +211,23 @@ export default function InboundReceiptManager() {
                 <div className="space-y-2">
                     <Label htmlFor="nfNumber" className="flex items-center gap-2 text-muted-foreground">
                         <Hash className="h-4 w-4" />
-                        NF Number
+                        Número da NF
                     </Label>
-                    <Input id="nfNumber" value={nfNumber} onChange={(e) => setNfNumber(e.target.value)} placeholder="NF Number" />
+                    <Input id="nfNumber" value={nfNumber} onChange={(e) => setNfNumber(e.target.value)} placeholder="Número da NF" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="accessKey" className="flex items-center gap-2 text-muted-foreground">
                         <KeyRound className="h-4 w-4" />
-                        Access Key
+                        Chave de Acesso
                     </Label>
-                    <Input id="accessKey" value={accessKey} onChange={(e) => setAccessKey(e.target.value)} placeholder="Access Key" />
+                    <Input id="accessKey" value={accessKey} onChange={(e) => setAccessKey(e.target.value)} placeholder="Chave de Acesso" />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="vehiclePlate" className="flex items-center gap-2 text-muted-foreground">
                         <Truck className="h-4 w-4" />
-                        Vehicle Plate
+                        Placa do Veículo
                     </Label>
-                    <Input id="vehiclePlate" value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Vehicle Plate" />
+                    <Input id="vehiclePlate" value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Placa do Veículo" />
                 </div>
             </div>
             <div className="overflow-x-auto">
@@ -235,9 +235,9 @@ export default function InboundReceiptManager() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="font-headline text-muted-foreground w-[180px]">SKU</TableHead>
-                    <TableHead className="font-headline text-muted-foreground">Description</TableHead>
-                    <TableHead className="font-headline text-muted-foreground w-[150px]">Quantity</TableHead>
-                    <TableHead className="w-[50px] text-right font-headline text-muted-foreground">Action</TableHead>
+                    <TableHead className="font-headline text-muted-foreground">Descrição</TableHead>
+                    <TableHead className="font-headline text-muted-foreground w-[150px]">Quantidade</TableHead>
+                    <TableHead className="w-[50px] text-right font-headline text-muted-foreground">Ação</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -248,7 +248,7 @@ export default function InboundReceiptManager() {
                           value={receipt.sku}
                           onChange={e => handleInputChange(receipt.id, 'sku', e.target.value)}
                           className="font-mono text-sm"
-                          aria-label={`SKU for row ${receipt.id}`}
+                          aria-label={`SKU para a linha ${receipt.id}`}
                         />
                       </TableCell>
                       <TableCell>
@@ -256,7 +256,7 @@ export default function InboundReceiptManager() {
                           value={receipt.description}
                           onChange={e => handleInputChange(receipt.id, 'description', e.target.value)}
                           className="text-sm"
-                          aria-label={`Description for row ${receipt.id}`}
+                          aria-label={`Descrição para a linha ${receipt.id}`}
                         />
                       </TableCell>
                       <TableCell>
@@ -264,11 +264,11 @@ export default function InboundReceiptManager() {
                           value={receipt.quantity}
                           onChange={e => handleInputChange(receipt.id, 'quantity', e.target.value)}
                           className="text-sm"
-                          aria-label={`Quantity for row ${receipt.id}`}
+                          aria-label={`Quantidade para a linha ${receipt.id}`}
                         />
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteRow(receipt.id)} aria-label={`Delete row ${receipt.id}`}>
+                        <Button variant="ghost" size="icon" onClick={() => handleDeleteRow(receipt.id)} aria-label={`Apagar linha ${receipt.id}`}>
                           <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
                         </Button>
                       </TableCell>
@@ -284,7 +284,7 @@ export default function InboundReceiptManager() {
         <CardFooter className="flex justify-end gap-2 border-t border-border pt-6">
             <Button variant="outline" onClick={handleClear}>
                 <CircleX className="mr-2 h-4 w-4" />
-                Clear All
+                Limpar Tudo
             </Button>
             <Button onClick={handleSave} disabled={isSaving} style={{ backgroundColor: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))' }} className="hover:opacity-90">
                 {isSaving ? (
@@ -292,7 +292,7 @@ export default function InboundReceiptManager() {
                 ) : (
                     <Save className="mr-2 h-4 w-4" />
                 )}
-                {isSaving ? "Saving..." : "Save All Receipts"}
+                {isSaving ? "Salvando..." : "Salvar Todos os Recebimentos"}
           </Button>
         </CardFooter>
       )}

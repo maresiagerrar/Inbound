@@ -6,10 +6,10 @@ export default function Home() {
       <div className="w-full max-w-7xl">
         <header className="mb-8 text-center">
           <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
-            Inbound Receipt Manager
+            Gerenciador de Recebimentos
           </h1>
           <p className="mt-3 text-lg text-muted-foreground">
-            Upload your XML file to begin processing inbound receipts.
+            Faça o upload do seu arquivo XML para começar a processar os recebimentos.
           </p>
         </header>
         <InboundReceiptManager />
