@@ -383,7 +383,6 @@ export default function BarcodeScanner() {
                 </CardHeader>
                 <CardContent>
                      <div className="max-w-md space-y-2">
-                        <Label htmlFor="lpn">LPN do Veículo/Pallet</Label>
                         <Input 
                             ref={lpnInputRef}
                             id="lpn"
@@ -565,3 +564,5 @@ export default function BarcodeScanner() {
         </div>
     );
 }
+
+    
