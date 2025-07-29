@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Package, Plus, Trash2, Truck } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Package, Pallet, Plus, Trash2, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -119,6 +119,20 @@ export default function BarcodeScanner() {
             description: 'A lista de caixas foi limpa.',
         });
     }
+
+    const handleFinishPallet = () => {
+        toast({
+            title: 'Pallet Finalizado!',
+            description: `O pallet com LPN ${lpn} foi concluído.`,
+        });
+        setScannedBoxes([]);
+        setLastScanned('');
+        setManualBarcode('');
+        setFoundProduct(null);
+        setLpn('');
+        lpnInputRef.current?.focus();
+    }
+
 
     const handleFinishReceiving = () => {
         if(accessKey) {
@@ -319,10 +333,16 @@ export default function BarcodeScanner() {
                         </div>
                     </CardContent>
                     <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-2 border-t pt-6">
-                        <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                            <Trash2 className="mr-2"/>
-                            Limpar Caixas
-                        </Button>
+                         <div className="flex flex-col sm:flex-row gap-2 w-full">
+                            <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                <Trash2 className="mr-2"/>
+                                Limpar Caixas
+                            </Button>
+                            <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                <Pallet className="mr-2"/>
+                                Finalizar Pallet
+                            </Button>
+                         </div>
                         <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
                             <CheckCircle className="mr-2"/>
                             {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
@@ -333,5 +353,3 @@ export default function BarcodeScanner() {
         </div>
     );
 }
-
-    
