@@ -71,9 +71,9 @@ export default function BarcodeScanner() {
           const barcodeValue = manualBarcode.trim();
           if (barcodeValue.startsWith("240")) {
               const skuToSearch = barcodeValue.substring(3);
-              const foundProduct = inbound.receipts.find(r => r.sku === skuToSearch);
-              if (foundProduct) {
-                  setFoundProduct({description: foundProduct.description, sku: foundProduct.sku});
+              const found = inbound.receipts.find(r => r.sku === skuToSearch);
+              if (found) {
+                  setFoundProduct({description: found.description, sku: found.sku});
               } else {
                   setFoundProduct(null);
               }
@@ -201,14 +201,14 @@ export default function BarcodeScanner() {
                 <CardHeader className="pb-4">
                     <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
                 </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <CardContent className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div className="flex items-center gap-2">
                         <Hash className="text-muted-foreground h-4 w-4" />
                         <strong>NF:</strong><span>{inbound.nfNumber}</span>
                     </div>
-                     <div className="flex items-center gap-2 truncate">
-                        <KeyRound className="text-muted-foreground h-4 w-4" />
-                        <strong>Chave:</strong><span className="font-mono text-xs truncate">{inbound.accessKey}</span>
+                     <div className="flex items-center gap-2">
+                        <Truck className="text-muted-foreground h-4 w-4" />
+                        <strong>Placa:</strong><span>{inbound.vehiclePlate || 'N/A'}</span>
                     </div>
                 </CardContent>
             </Card>
@@ -352,3 +352,5 @@ export default function BarcodeScanner() {
         </div>
     );
 }
+
+    
