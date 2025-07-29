@@ -301,9 +301,6 @@ export default function BarcodeScanner() {
                         <Truck className="h-5 w-5" />
                         Informar LPN (Placa)
                     </CardTitle>
-                    <CardDescription>
-                        Informe o LPN do veículo ou pallet antes de adicionar as caixas.
-                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                      <div className="max-w-md space-y-2">
