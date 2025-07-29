@@ -405,8 +405,8 @@ export default function BarcodeScanner() {
                                 Recebimento
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="grid lg:grid-cols-2 gap-8">
-                            <div className="space-y-4">
+                        <CardContent className="space-y-6">
+                           <div className="space-y-4">
                                 <div>
                                     <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
                                     <div className="flex flex-col sm:flex-row gap-2 mt-1">
@@ -440,56 +440,50 @@ export default function BarcodeScanner() {
                                     />
                                 </div>
                             </div>
-                            <div className="space-y-4">
-                                <Card>
-                                    <CardHeader className="pb-2">
-                                        <CardTitle className="text-lg">Resumo do Pallet Atual</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4 pt-4">
-                                        <div className="flex items-center justify-between">
-                                            <Label className="text-muted-foreground">Caixas</Label>
-                                            <span className="font-bold text-2xl text-primary">{scannedBoxes.length}</span>
+                           
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between pb-4">
+                                    <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
+                                    <div className="flex items-center gap-6 text-sm">
+                                         <div className="flex items-baseline gap-2">
+                                            <span className="text-muted-foreground">Caixas:</span>
+                                            <span className="font-bold text-xl text-primary">{scannedBoxes.length}</span>
                                         </div>
-                                        <div className="flex items-center justify-between">
-                                            <Label className="text-muted-foreground">Unidades</Label>
-                                            <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="text-muted-foreground">Unidades:</span>
+                                            <span className="font-bold text-xl">{totalQuantity.toLocaleString()}</span>
                                         </div>
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader className="pb-2">
-                                        <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
-                                        {scannedBoxes.length === 0 ? (
-                                            <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
-                                        ) : (
-                                            scannedBoxes.map((box, index) => (
-                                                <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
-                                                    <div className="flex items-center gap-2">
-                                                      <span className="font-bold text-muted-foreground">{scannedBoxes.length - index}-</span>
-                                                      <div className="flex flex-col flex-1 truncate">
-                                                        <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
-                                                        <span className="truncate">{box.description}</span>
-                                                      </div>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                      <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
-                                                      <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
-                                                          <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
-                                                          <span className="sr-only">Remover</span>
-                                                      </Button>
-                                                    </div>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="max-h-64 overflow-y-auto space-y-2 pr-2 border-t pt-4">
+                                    {scannedBoxes.length === 0 ? (
+                                        <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
+                                    ) : (
+                                        scannedBoxes.map((box, index) => (
+                                            <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
+                                                <div className="flex items-center gap-3">
+                                                  <span className="font-bold text-muted-foreground text-base">{scannedBoxes.length - index}</span>
+                                                  <div className="flex flex-col flex-1 truncate">
+                                                    <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
+                                                    <span className="truncate font-medium">{box.description}</span>
+                                                  </div>
                                                 </div>
-                                            ))
-                                        )}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </div>
+                                                <div className="flex items-center gap-2">
+                                                  <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
+                                                  <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
+                                                      <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
+                                                      <span className="sr-only">Remover</span>
+                                                  </Button>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                    </div>
+                                </CardContent>
+                            </Card>
                         </CardContent>
-                        <CardFooter className="flex flex-col sm:flex-row justify-start items-center gap-2 border-t pt-6">
+                        <CardFooter className="flex flex-col sm:flex-row justify-end items-center gap-2 border-t pt-6">
                             <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
                                 <Trash2 className="mr-2"/>
                                 Limpar Caixas
@@ -503,7 +497,6 @@ export default function BarcodeScanner() {
                 </div>
             )}
            
-
             {finishedPallets.length > 0 && (
                 <Card>
                     <CardHeader>
@@ -564,5 +557,3 @@ export default function BarcodeScanner() {
         </div>
     );
 }
-
-    
