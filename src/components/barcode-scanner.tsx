@@ -72,6 +72,7 @@ export default function BarcodeScanner() {
     const [skuMismatchError, setSkuMismatchError] = useState<string | null>(null);
     const [quantityExceededError, setQuantityExceededError] = useState<string | null>(null);
     const [palletFullError, setPalletFullError] = useState<boolean>(false);
+    const [lpnDuplicateError, setLpnDuplicateError] = useState<string | null>(null);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -196,6 +197,22 @@ export default function BarcodeScanner() {
 
     const handleFinishPallet = () => {
         if (scannedBoxes.length === 0 || !palletStartTime) return;
+
+        const trimmedLpn = lpn.trim();
+        if (!trimmedLpn) {
+             toast({
+                variant: 'destructive',
+                title: 'LPN Obrigatório',
+                description: 'Por favor, insira um LPN antes de finalizar o pallet.',
+            });
+            return;
+        }
+
+        const isDuplicate = finishedPallets.some(p => p.lpn.toLowerCase() === trimmedLpn.toLowerCase());
+        if (isDuplicate) {
+            setLpnDuplicateError(trimmedLpn);
+            return;
+        }
         
         const skuSummary = scannedBoxes.reduce((acc, box) => {
             if (!acc[box.sku]) {
@@ -206,7 +223,7 @@ export default function BarcodeScanner() {
         }, {} as SkuSummary);
 
         const newFinishedPallet: FinishedPallet = {
-            lpn,
+            lpn: trimmedLpn,
             startTime: palletStartTime,
             endTime: new Date(),
             boxCount: scannedBoxes.length,
@@ -217,7 +234,7 @@ export default function BarcodeScanner() {
 
         toast({
             title: 'Pallet Finalizado!',
-            description: `O pallet com LPN ${lpn} foi concluído.`,
+            description: `O pallet com LPN ${trimmedLpn} foi concluído.`,
         });
 
         setScannedBoxes([]);
@@ -307,6 +324,19 @@ export default function BarcodeScanner() {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogAction onClick={() => setPalletFullError(false)}>
+                        Entendi
+                    </AlertDialogAction>
+                </AlertDialogContent>
+            </AlertDialog>
+             <AlertDialog open={!!lpnDuplicateError} onOpenChange={(open) => !open && setLpnDuplicateError(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-destructive">LPN Duplicado</AlertDialogTitle>
+                        <AlertDialogDescription>
+                           O LPN <span className="font-bold">{lpnDuplicateError}</span> já foi utilizado em um pallet finalizado. Por favor, utilize um LPN diferente.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogAction onClick={() => setLpnDuplicateError(null)}>
                         Entendi
                     </AlertDialogAction>
                 </AlertDialogContent>
