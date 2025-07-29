@@ -30,6 +30,7 @@ export default function BarcodeScanner() {
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
     const lpnInputRef = useRef<HTMLInputElement>(null);
+    const manualBarcodeInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         if (accessKey) {
@@ -97,6 +98,13 @@ export default function BarcodeScanner() {
             });
         }
     }
+    
+    const handleLpnKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            manualBarcodeInputRef.current?.focus();
+        }
+    };
 
     if (!accessKey || !inbound) {
         return (
@@ -171,6 +179,7 @@ export default function BarcodeScanner() {
                             placeholder="Insira o LPN"
                             value={lpn}
                             onChange={(e) => setLpn(e.target.value)}
+                            onKeyDown={handleLpnKeyDown}
                             disabled={inbound.status === 'Recebido'}
                         />
                     </div>
@@ -193,6 +202,7 @@ export default function BarcodeScanner() {
                             <Label htmlFor="manual-barcode">Código de Barras</Label>
                             <div className="flex gap-2">
                                 <Input 
+                                    ref={manualBarcodeInputRef}
                                     id="manual-barcode"
                                     placeholder="Insira o código de barras"
                                     value={manualBarcode}
