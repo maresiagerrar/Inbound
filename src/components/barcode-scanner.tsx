@@ -403,7 +403,7 @@ export default function BarcodeScanner() {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Plus />
-                                Adicionar Caixa
+                                Recebimento
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="grid lg:grid-cols-2 gap-8">
