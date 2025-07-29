@@ -4,10 +4,22 @@ import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Clock, Inbox, PackageCheck, ScanLine, PlayCircle } from "lucide-react";
+import { ArrowLeft, Clock, Inbox, PackageCheck, PlayCircle, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from "@/hooks/use-toast";
 
 
 type Receipt = {
@@ -29,11 +41,12 @@ type InboundData = {
 export default function Dashboard() {
   const [inbounds, setInbounds] = useState<InboundData[]>([]);
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     const savedInbounds = localStorage.getItem("inbounds");
     if (savedInbounds) {
-      setInbounds(JSON.parse(savedInbounds));
+      setInbounds(JSON.parse(savedInbounds).sort((a: InboundData, b: InboundData) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime()));
     }
   }, []);
 
@@ -45,11 +58,21 @@ export default function Dashboard() {
 
   const pendingInboundsCount = inbounds.filter(inbound => inbound.status === "Pendente").length;
 
-  const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[inbounds.length - 1].savedAt).toLocaleString() : "N/A";
+  const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[0].savedAt).toLocaleString() : "N/A";
 
   const handleStartReceiving = (accessKey: string) => {
     router.push(`/scan?accessKey=${accessKey}`);
   };
+
+  const handleDelete = (accessKey: string) => {
+    const updatedInbounds = inbounds.filter(inbound => inbound.accessKey !== accessKey);
+    localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
+    setInbounds(updatedInbounds);
+    toast({
+      title: "Recebimento Excluído",
+      description: "O recebimento foi removido com sucesso.",
+    });
+  }
 
   const getStatusVariant = (status: InboundData['status']) => {
     switch (status) {
@@ -58,7 +81,7 @@ export default function Dashboard() {
         case 'Recebendo':
             return 'secondary';
         case 'Recebido':
-            return 'destructive'; // Using destructive for a visually distinct "completed" state, can be changed
+            return 'destructive';
         default:
             return 'outline';
     }
@@ -139,7 +162,7 @@ export default function Dashboard() {
                 <TableHead>Itens</TableHead>
                 <TableHead>Data de Salvamento</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Ação</TableHead>
+                <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -154,12 +177,39 @@ export default function Dashboard() {
                      <Badge variant={getStatusVariant(inbound.status)}>{inbound.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    {inbound.status !== 'Recebido' && (
-                       <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
-                          <PlayCircle className="mr-2 h-4 w-4" />
-                          {inbound.status === 'Pendente' ? 'Iniciar Recebimento' : 'Continuar'}
-                      </Button>
-                    )}
+                    <div className="flex items-center justify-end gap-2">
+                        {inbound.status !== 'Recebido' && (
+                           <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
+                              <PlayCircle className="mr-2 h-4 w-4" />
+                              {inbound.status === 'Pendente' ? 'Iniciar Recebimento' : 'Continuar'}
+                          </Button>
+                        )}
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Esta ação não pode ser desfeita. Isso excluirá permanentemente o recebimento
+                                da NF <span className="font-bold">{inbound.nfNumber}</span>.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-destructive hover:bg-destructive/90"
+                                onClick={() => handleDelete(inbound.accessKey)}
+                              >
+                                Excluir
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
