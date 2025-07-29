@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -29,6 +29,7 @@ export default function BarcodeScanner() {
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
+    const lpnInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         if (accessKey) {
@@ -36,7 +37,6 @@ export default function BarcodeScanner() {
             const currentInbound = savedInbounds.find(ib => ib.accessKey === accessKey);
             if (currentInbound) {
                 setInbound(currentInbound);
-                // If it's the first time receiving, update status
                 if (currentInbound.status === "Pendente") {
                     const updatedInbounds = savedInbounds.map(ib => 
                         ib.accessKey === accessKey ? { ...ib, status: "Recebendo" } : ib
@@ -44,6 +44,7 @@ export default function BarcodeScanner() {
                     localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
                     setInbound(prev => prev ? {...prev, status: "Recebendo"} : null);
                 }
+                lpnInputRef.current?.focus();
             }
         }
     }, [accessKey]);
@@ -165,6 +166,7 @@ export default function BarcodeScanner() {
                      <div className="max-w-md space-y-2">
                         <Label htmlFor="lpn">LPN do Veículo/Pallet</Label>
                         <Input 
+                            ref={lpnInputRef}
                             id="lpn"
                             placeholder="Insira o LPN"
                             value={lpn}
