@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2, Truck, Package } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Package, Plus, Trash2, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
