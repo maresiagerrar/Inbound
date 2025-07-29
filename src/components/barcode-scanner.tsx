@@ -559,9 +559,6 @@ export default function BarcodeScanner() {
                  <Card>
                     <CardHeader>
                         <CardTitle>Concluir Recebimento</CardTitle>
-                        <CardDescription>
-                           Após finalizar e conferir todos os pallets, clique no botão abaixo para concluir o recebimento da NF.
-                        </CardDescription>
                     </CardHeader>
                     <CardFooter>
                         <Button onClick={handleFinishReceiving} disabled={inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
