@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Package, Pallet, Plus, Trash2, Truck } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Package, Plus, Trash2, Truck, Archive } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +33,7 @@ type ScannedBox = {
     barcode: string;
     description: string;
     sku: string;
+    timestamp: Date;
 };
 
 export default function BarcodeScanner() {
@@ -100,7 +101,13 @@ export default function BarcodeScanner() {
 
         const barcode = manualBarcode.trim();
         setLastScanned(barcode);
-        const newBox: ScannedBox = { id: Date.now(), barcode, description: foundProduct.description, sku: foundProduct.sku };
+        const newBox: ScannedBox = { 
+            id: Date.now(), 
+            barcode, 
+            description: foundProduct.description, 
+            sku: foundProduct.sku,
+            timestamp: new Date() 
+        };
         setScannedBoxes(prev => [newBox, ...prev]);
         setManualBarcode('');
         toast({
@@ -323,7 +330,7 @@ export default function BarcodeScanner() {
                                                   <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
                                                   <span className="truncate">{box.description}</span>
                                                 </div>
-                                                <span className="font-mono text-xs text-muted-foreground truncate ml-2">{box.barcode}</span>
+                                                <span className="font-mono text-xs text-muted-foreground truncate ml-2">{box.timestamp.toLocaleTimeString()}</span>
                                             </div>
                                         ))
                                     )}
@@ -339,7 +346,7 @@ export default function BarcodeScanner() {
                                 Limpar Caixas
                             </Button>
                             <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                <Pallet className="mr-2"/>
+                                <Archive className="mr-2"/>
                                 Finalizar Pallet
                             </Button>
                          </div>
