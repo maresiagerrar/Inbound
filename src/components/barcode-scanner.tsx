@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archive, Clock } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archive } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
@@ -419,10 +419,14 @@ export default function BarcodeScanner() {
                                         <TableCell className="font-bold">{pallet.lpn}</TableCell>
                                         <TableCell>{pallet.boxCount}</TableCell>
                                         <TableCell>
-                                            <div className="flex flex-col gap-1">
+                                            <div className="flex flex-col gap-2">
                                             {Object.entries(pallet.skuSummary).map(([sku, data]) => (
-                                                <div key={sku} className="text-xs">
-                                                    <span className="font-mono bg-muted p-1 rounded">{sku}</span>: {data.count}
+                                                <div key={sku} className="text-xs grid grid-cols-1">
+                                                    <div>
+                                                        <span className="font-mono bg-muted p-1 rounded">{sku}</span>
+                                                        <span className="ml-2 font-bold">({data.count} cx)</span>
+                                                    </div>
+                                                    <div className="text-muted-foreground truncate">{data.description}</div>
                                                 </div>
                                             ))}
                                             </div>
