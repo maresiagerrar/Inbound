@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Package, Plus, Trash2, Truck, Archive } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archive, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
 type Receipt = {
   id: number;
@@ -36,12 +37,30 @@ type ScannedBox = {
     timestamp: Date;
 };
 
+type SkuSummary = {
+    [sku: string]: {
+        count: number;
+        description: string;
+    };
+};
+
+type FinishedPallet = {
+    lpn: string;
+    startTime: Date;
+    endTime: Date;
+    boxCount: number;
+    skuSummary: SkuSummary;
+};
+
+
 export default function BarcodeScanner() {
     const [scannedBoxes, setScannedBoxes] = useState<ScannedBox[]>([]);
     const [manualBarcode, setManualBarcode] = useState<string>('');
     const [inbound, setInbound] = useState<InboundData | null>(null);
     const [lpn, setLpn] = useState<string>('');
     const [foundProduct, setFoundProduct] = useState<{description: string, sku: string} | null>(null);
+    const [finishedPallets, setFinishedPallets] = useState<FinishedPallet[]>([]);
+    const [palletStartTime, setPalletStartTime] = useState<Date | null>(null);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -98,6 +117,10 @@ export default function BarcodeScanner() {
             return;
         }
 
+        if (scannedBoxes.length === 0) {
+            setPalletStartTime(new Date());
+        }
+
         const barcode = manualBarcode.trim();
         const newBox: ScannedBox = { 
             id: Date.now(), 
@@ -118,6 +141,7 @@ export default function BarcodeScanner() {
     const handleClear = () => {
         setScannedBoxes([]);
         setManualBarcode('');
+        setPalletStartTime(null);
         toast({
             title: 'Limpo',
             description: 'A lista de caixas foi limpa.',
@@ -125,14 +149,36 @@ export default function BarcodeScanner() {
     }
 
     const handleFinishPallet = () => {
+        if (scannedBoxes.length === 0 || !palletStartTime) return;
+        
+        const skuSummary = scannedBoxes.reduce((acc, box) => {
+            if (!acc[box.sku]) {
+                acc[box.sku] = { count: 0, description: box.description };
+            }
+            acc[box.sku].count += 1;
+            return acc;
+        }, {} as SkuSummary);
+
+        const newFinishedPallet: FinishedPallet = {
+            lpn,
+            startTime: palletStartTime,
+            endTime: new Date(),
+            boxCount: scannedBoxes.length,
+            skuSummary,
+        };
+
+        setFinishedPallets(prev => [newFinishedPallet, ...prev]);
+
         toast({
             title: 'Pallet Finalizado!',
             description: `O pallet com LPN ${lpn} foi concluído.`,
         });
+
         setScannedBoxes([]);
         setManualBarcode('');
         setFoundProduct(null);
         setLpn('');
+        setPalletStartTime(null);
         lpnInputRef.current?.focus();
     }
 
@@ -294,7 +340,7 @@ export default function BarcodeScanner() {
                         <div className="space-y-4">
                             <Card>
                                 <CardHeader className="pb-2">
-                                    <CardTitle className="text-lg">Resumo</CardTitle>
+                                    <CardTitle className="text-lg">Resumo do Pallet Atual</CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-4 pt-4">
                                     <div className="flex items-center justify-between">
@@ -342,15 +388,54 @@ export default function BarcodeScanner() {
                                 Finalizar Pallet
                             </Button>
                          </div>
-                        <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
+                        <Button onClick={handleFinishReceiving} disabled={finishedPallets.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
                             <CheckCircle className="mr-2"/>
                             {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
                         </Button>
                     </CardFooter>
                 </Card>
             </fieldset>
+
+            {finishedPallets.length > 0 && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Archive /> Histórico de Pallets Finalizados ({finishedPallets.length})</CardTitle>
+                        <CardDescription>Resumo dos pallets já recebidos para esta NF.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>LPN</TableHead>
+                                    <TableHead>Caixas</TableHead>
+                                    <TableHead>SKUs (Caixas)</TableHead>
+                                    <TableHead>Início</TableHead>
+                                    <TableHead>Fim</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {finishedPallets.map((pallet, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell className="font-bold">{pallet.lpn}</TableCell>
+                                        <TableCell>{pallet.boxCount}</TableCell>
+                                        <TableCell>
+                                            <div className="flex flex-col gap-1">
+                                            {Object.entries(pallet.skuSummary).map(([sku, data]) => (
+                                                <div key={sku} className="text-xs">
+                                                    <span className="font-mono bg-muted p-1 rounded">{sku}</span>: {data.count}
+                                                </div>
+                                            ))}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>{pallet.startTime.toLocaleTimeString()}</TableCell>
+                                        <TableCell>{pallet.endTime.toLocaleTimeString()}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            )}
         </div>
     );
 }
-
-    
