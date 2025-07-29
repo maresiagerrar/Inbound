@@ -152,6 +152,15 @@ export default function BarcodeScanner() {
         manualBarcodeInputRef.current?.focus();
     }
 
+    const handleDeleteBox = (boxId: number) => {
+        setScannedBoxes(prev => prev.filter(box => box.id !== boxId));
+        toast({
+            variant: 'destructive',
+            title: 'Caixa Removida',
+            description: 'A caixa foi removida do palete atual.',
+        });
+    };
+
     const handleClear = () => {
         setScannedBoxes([]);
         setManualBarcode('');
@@ -390,12 +399,18 @@ export default function BarcodeScanner() {
                                         <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
                                     ) : (
                                         scannedBoxes.map((box) => (
-                                            <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm">
+                                            <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
                                                 <div className="flex flex-col flex-1 truncate">
                                                   <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
                                                   <span className="truncate">{box.description}</span>
                                                 </div>
-                                                <span className="font-mono text-xs text-muted-foreground truncate ml-2">{box.timestamp.toLocaleTimeString()}</span>
+                                                <div className="flex items-center gap-2">
+                                                  <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
+                                                  <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
+                                                      <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
+                                                      <span className="sr-only">Remover</span>
+                                                  </Button>
+                                                </div>
                                             </div>
                                         ))
                                     )}
