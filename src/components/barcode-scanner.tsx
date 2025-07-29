@@ -162,35 +162,35 @@ export default function BarcodeScanner() {
     }
 
     return (
-        <div className="space-y-8">
-            <div className="flex justify-between items-center">
+        <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <header className="text-left">
-                    <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+                    <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
                         Recebimento Manual
                     </h1>
-                    <p className="mt-3 text-lg text-muted-foreground">
-                        Adicione o código de barras das caixas recebidas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
+                    <p className="mt-2 text-base sm:text-lg text-muted-foreground">
+                        Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
                     </p>
                 </header>
                  <Button asChild variant="outline">
                     <Link href="/dashboard">
                         <ArrowLeft className="mr-2" />
-                        Voltar para o Dashboard
+                        Voltar
                     </Link>
                 </Button>
             </div>
 
             <Card className="bg-secondary/30">
-                <CardHeader>
+                <CardHeader className="pb-4">
                     <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
                 </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-4 text-sm">
+                <CardContent className="grid md:grid-cols-2 gap-x-4 gap-y-2 text-sm">
                     <div className="flex items-center gap-2">
-                        <Hash className="text-muted-foreground" />
+                        <Hash className="text-muted-foreground h-4 w-4" />
                         <strong>NF:</strong><span>{inbound.nfNumber}</span>
                     </div>
-                     <div className="flex items-center gap-2">
-                        <KeyRound className="text-muted-foreground" />
+                     <div className="flex items-center gap-2 truncate">
+                        <KeyRound className="text-muted-foreground h-4 w-4" />
                         <strong>Chave:</strong><span className="font-mono text-xs truncate">{inbound.accessKey}</span>
                     </div>
                 </CardContent>
@@ -203,7 +203,7 @@ export default function BarcodeScanner() {
                         Informar LPN (Placa)
                     </CardTitle>
                     <CardDescription>
-                        Primeiro, informe o LPN (License Plate Number) do veículo ou pallet antes de adicionar as caixas.
+                        Informe o LPN do veículo ou pallet antes de adicionar as caixas.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -222,7 +222,7 @@ export default function BarcodeScanner() {
                 </CardContent>
             </Card>
 
-            <fieldset disabled={!lpn || inbound.status === 'Recebido'} className="space-y-8">
+            <fieldset disabled={!lpn || inbound.status === 'Recebido'} className="space-y-6">
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -233,11 +233,11 @@ export default function BarcodeScanner() {
                             Insira o código de barras e clique em adicionar. Cada caixa representa {UNITS_PER_BOX.toLocaleString()} unidades.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid md:grid-cols-2 gap-8">
+                    <CardContent className="grid lg:grid-cols-2 gap-8">
                         <div className="space-y-4">
                             <div>
                                 <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
-                                <div className="flex gap-2">
+                                <div className="flex flex-col sm:flex-row gap-2 mt-1">
                                     <Input 
                                         ref={manualBarcodeInputRef}
                                         id="manual-barcode"
@@ -246,7 +246,7 @@ export default function BarcodeScanner() {
                                         onChange={(e) => setManualBarcode(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
                                     />
-                                    <Button onClick={handleManualAdd} disabled={!foundProduct}>
+                                    <Button onClick={handleManualAdd} disabled={!foundProduct} className="w-full sm:w-auto">
                                         <Plus className="mr-2"/>
                                         Adicionar
                                     </Button>
@@ -268,7 +268,7 @@ export default function BarcodeScanner() {
                                 />
                             </div>
                             <Alert>
-                                <AlertTitle>Recebimento sem Câmera</AlertTitle>
+                                <AlertTitle>Entrada Manual</AlertTitle>
                                 <AlertDescription>
                                     Esta página está configurada para entrada manual de códigos de barras.
                                 </AlertDescription>
@@ -277,20 +277,20 @@ export default function BarcodeScanner() {
                         <div className="space-y-4">
                             <Card>
                                 <CardHeader className="pb-2">
-                                    <CardTitle className="text-lg">Resumo do Recebimento</CardTitle>
+                                    <CardTitle className="text-lg">Resumo</CardTitle>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
+                                <CardContent className="space-y-4 pt-4">
                                     <div className="flex items-center justify-between">
-                                        <Label className="text-muted-foreground">Caixas Adicionadas</Label>
+                                        <Label className="text-muted-foreground">Caixas</Label>
                                         <span className="font-bold text-2xl text-primary">{scannedBoxes.length}</span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <Label className="text-muted-foreground">Quantidade Total</Label>
+                                        <Label className="text-muted-foreground">Unidades</Label>
                                         <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
                                     </div>
                                     <div>
-                                        <Label className="text-muted-foreground">Último Código Adicionado</Label>
-                                        <Input value={lastScanned} readOnly className="font-mono mt-1" placeholder="Nenhum código adicionado" />
+                                        <Label className="text-muted-foreground">Último EAN</Label>
+                                        <Input value={lastScanned} readOnly className="font-mono mt-1 text-xs" placeholder="Nenhum código adicionado" />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -309,7 +309,7 @@ export default function BarcodeScanner() {
                                                   <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
                                                   <span className="truncate">{box.description}</span>
                                                 </div>
-                                                <span className="font-mono text-xs text-muted-foreground">{box.barcode}</span>
+                                                <span className="font-mono text-xs text-muted-foreground truncate ml-2">{box.barcode}</span>
                                             </div>
                                         ))
                                     )}
@@ -318,14 +318,14 @@ export default function BarcodeScanner() {
                             </Card>
                         </div>
                     </CardContent>
-                    <CardFooter className="flex justify-between items-center gap-2 border-t pt-6">
-                        <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0}>
+                    <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-2 border-t pt-6">
+                        <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
                             <Trash2 className="mr-2"/>
                             Limpar Caixas
                         </Button>
-                        <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white">
+                        <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
                             <CheckCircle className="mr-2"/>
-                            {inbound.status === 'Recebido' ? 'Recebimento Concluído' : 'Finalizar Recebimento'}
+                            {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
                         </Button>
                     </CardFooter>
                 </Card>
@@ -333,3 +333,5 @@ export default function BarcodeScanner() {
         </div>
     );
 }
+
+    
