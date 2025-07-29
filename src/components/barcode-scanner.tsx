@@ -61,12 +61,17 @@ export default function BarcodeScanner() {
 
     useEffect(() => {
       if (manualBarcode.trim() && inbound?.receipts) {
-          const barcodeToSearch = `240${manualBarcode.trim()}`;
-          const foundProduct = inbound.receipts.find(r => r.sku === barcodeToSearch);
-          if (foundProduct) {
-              setFoundProductDescription(foundProduct.description);
+          const barcodeValue = manualBarcode.trim();
+          if (barcodeValue.startsWith("240")) {
+              const skuToSearch = barcodeValue.substring(3);
+              const foundProduct = inbound.receipts.find(r => r.sku === skuToSearch);
+              if (foundProduct) {
+                  setFoundProductDescription(foundProduct.description);
+              } else {
+                  setFoundProductDescription(null);
+              }
           } else {
-              setFoundProductDescription(null);
+            setFoundProductDescription(null);
           }
       } else {
           setFoundProductDescription(null);
@@ -86,7 +91,7 @@ export default function BarcodeScanner() {
             return;
         }
 
-        const barcode = `240${manualBarcode.trim()}`;
+        const barcode = manualBarcode.trim();
         setLastScanned(barcode);
         const newBox = { id: Date.now(), barcode, description: foundProductDescription };
         setScannedBoxes(prev => [newBox, ...prev]);
@@ -224,12 +229,12 @@ export default function BarcodeScanner() {
                     <CardContent className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-4">
                             <div>
-                                <Label htmlFor="manual-barcode">Código de Barras</Label>
+                                <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
                                 <div className="flex gap-2">
                                     <Input 
                                         ref={manualBarcodeInputRef}
                                         id="manual-barcode"
-                                        placeholder="Insira o código de barras"
+                                        placeholder="Insira o código de barras da caixa"
                                         value={manualBarcode}
                                         onChange={(e) => setManualBarcode(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
@@ -248,7 +253,7 @@ export default function BarcodeScanner() {
                                 <Input 
                                     id="found-product"
                                     readOnly 
-                                    value={foundProductDescription || 'Nenhum produto encontrado.'}
+                                    value={foundProductDescription || 'Digite um EAN válido para encontrar o produto.'}
                                     className={cn(
                                         "mt-1", 
                                         !foundProductDescription && "text-muted-foreground italic"
