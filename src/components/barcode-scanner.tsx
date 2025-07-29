@@ -116,6 +116,15 @@ export default function BarcodeScanner() {
             });
             return;
         }
+        
+        if (scannedBoxes.length > 0 && scannedBoxes[0].sku !== foundProduct.sku) {
+            toast({
+                variant: 'destructive',
+                title: 'Divergência de SKU',
+                description: `Este pallet só pode conter caixas do SKU ${scannedBoxes[0].sku}. Por favor, inicie um novo pallet para SKUs diferentes.`,
+            });
+            return;
+        }
 
         if (scannedBoxes.length === 0) {
             setPalletStartTime(new Date());
