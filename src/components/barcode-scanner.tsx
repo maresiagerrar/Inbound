@@ -378,7 +378,7 @@ export default function BarcodeScanner() {
                  <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Truck className="h-5 w-5" />
-                        Informar LPN (Placa)
+                        INFORMAR LPN
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
