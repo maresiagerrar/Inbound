@@ -440,12 +440,6 @@ export default function BarcodeScanner() {
                                         )}
                                     />
                                 </div>
-                                <Alert>
-                                    <AlertTitle>Entrada Manual</AlertTitle>
-                                    <AlertDescription>
-                                        Esta página está configurada para entrada manual de códigos de barras.
-                                    </AlertDescription>
-                                </Alert>
                             </div>
                             <div className="space-y-4">
                                 <Card>
