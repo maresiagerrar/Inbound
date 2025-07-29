@@ -71,6 +71,7 @@ export default function BarcodeScanner() {
     const [palletStartTime, setPalletStartTime] = useState<Date | null>(null);
     const [skuMismatchError, setSkuMismatchError] = useState<string | null>(null);
     const [quantityExceededError, setQuantityExceededError] = useState<string | null>(null);
+    const [palletFullError, setPalletFullError] = useState<boolean>(false);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -124,6 +125,11 @@ export default function BarcodeScanner() {
                 title: 'Produto não encontrado',
                 description: 'O código de barras inserido não corresponde a nenhum produto na NF.',
             });
+            return;
+        }
+
+        if (scannedBoxes.length >= 40) {
+            setPalletFullError(true);
             return;
         }
         
@@ -288,6 +294,19 @@ export default function BarcodeScanner() {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogAction onClick={() => setQuantityExceededError(null)}>
+                        Entendi
+                    </AlertDialogAction>
+                </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog open={palletFullError} onOpenChange={(open) => !open && setPalletFullError(false)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-destructive">Pallet Cheio</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Este pallet atingiu o limite de 40 caixas. Por favor, finalize este pallet para começar um novo.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogAction onClick={() => setPalletFullError(false)}>
                         Entendi
                     </AlertDialogAction>
                 </AlertDialogContent>
