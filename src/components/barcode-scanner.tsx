@@ -28,13 +28,20 @@ type InboundData = {
   status: "Pendente" | "Recebendo" | "Recebido";
 };
 
+type ScannedBox = {
+    id: number;
+    barcode: string;
+    description: string;
+    sku: string;
+};
+
 export default function BarcodeScanner() {
-    const [scannedBoxes, setScannedBoxes] = useState<{ id: number, barcode: string, description: string }[]>([]);
+    const [scannedBoxes, setScannedBoxes] = useState<ScannedBox[]>([]);
     const [lastScanned, setLastScanned] = useState<string>('');
     const [manualBarcode, setManualBarcode] = useState<string>('');
     const [inbound, setInbound] = useState<InboundData | null>(null);
     const [lpn, setLpn] = useState<string>('');
-    const [foundProductDescription, setFoundProductDescription] = useState<string | null>(null);
+    const [foundProduct, setFoundProduct] = useState<{description: string, sku: string} | null>(null);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -66,15 +73,15 @@ export default function BarcodeScanner() {
               const skuToSearch = barcodeValue.substring(3);
               const foundProduct = inbound.receipts.find(r => r.sku === skuToSearch);
               if (foundProduct) {
-                  setFoundProductDescription(foundProduct.description);
+                  setFoundProduct({description: foundProduct.description, sku: foundProduct.sku});
               } else {
-                  setFoundProductDescription(null);
+                  setFoundProduct(null);
               }
           } else {
-            setFoundProductDescription(null);
+            setFoundProduct(null);
           }
       } else {
-          setFoundProductDescription(null);
+          setFoundProduct(null);
       }
     }, [manualBarcode, inbound]);
 
@@ -82,7 +89,7 @@ export default function BarcodeScanner() {
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
 
     const handleManualAdd = () => {
-        if (!manualBarcode.trim() || !foundProductDescription) {
+        if (!manualBarcode.trim() || !foundProduct) {
             toast({
                 variant: 'destructive',
                 title: 'Produto não encontrado',
@@ -93,12 +100,12 @@ export default function BarcodeScanner() {
 
         const barcode = manualBarcode.trim();
         setLastScanned(barcode);
-        const newBox = { id: Date.now(), barcode, description: foundProductDescription };
+        const newBox: ScannedBox = { id: Date.now(), barcode, description: foundProduct.description, sku: foundProduct.sku };
         setScannedBoxes(prev => [newBox, ...prev]);
         setManualBarcode('');
         toast({
             title: 'Caixa Adicionada!',
-            description: `${foundProductDescription} (Código: ${barcode})`,
+            description: `${foundProduct.description} (Código: ${barcode})`,
         });
         manualBarcodeInputRef.current?.focus();
     }
@@ -239,7 +246,7 @@ export default function BarcodeScanner() {
                                         onChange={(e) => setManualBarcode(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
                                     />
-                                    <Button onClick={handleManualAdd} disabled={!foundProductDescription}>
+                                    <Button onClick={handleManualAdd} disabled={!foundProduct}>
                                         <Plus className="mr-2"/>
                                         Adicionar
                                     </Button>
@@ -253,10 +260,10 @@ export default function BarcodeScanner() {
                                 <Input 
                                     id="found-product"
                                     readOnly 
-                                    value={foundProductDescription || 'Digite um EAN válido para encontrar o produto.'}
+                                    value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
                                     className={cn(
                                         "mt-1", 
-                                        !foundProductDescription && "text-muted-foreground italic"
+                                        !foundProduct && "text-muted-foreground italic"
                                     )}
                                 />
                             </div>
@@ -298,7 +305,10 @@ export default function BarcodeScanner() {
                                     ) : (
                                         scannedBoxes.map((box) => (
                                             <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm">
-                                                <span className="truncate flex-1">{box.description}</span>
+                                                <div className="flex flex-col flex-1 truncate">
+                                                  <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
+                                                  <span className="truncate">{box.description}</span>
+                                                </div>
                                                 <span className="font-mono text-xs text-muted-foreground">{box.barcode}</span>
                                             </div>
                                         ))
