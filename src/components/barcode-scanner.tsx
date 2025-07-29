@@ -423,20 +423,14 @@ export default function BarcodeScanner() {
                                 </Card>
                             </div>
                         </CardContent>
-                        <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-2 border-t pt-6">
-                             <div className="flex flex-col sm:flex-row gap-2 w-full">
-                                <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                    <Trash2 className="mr-2"/>
-                                    Limpar Caixas
-                                </Button>
-                                <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                    <Archive className="mr-2"/>
-                                    Finalizar Pallet
-                                </Button>
-                             </div>
-                            <Button onClick={handleFinishReceiving} disabled={finishedPallets.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
-                                <CheckCircle className="mr-2"/>
-                                {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
+                        <CardFooter className="flex flex-col sm:flex-row justify-start items-center gap-2 border-t pt-6">
+                            <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                <Trash2 className="mr-2"/>
+                                Limpar Caixas
+                            </Button>
+                            <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                <Archive className="mr-2"/>
+                                Finalizar Pallet
                             </Button>
                         </CardFooter>
                     </Card>
@@ -487,6 +481,23 @@ export default function BarcodeScanner() {
                         </Table>
                     </CardContent>
                 </Card>
+            )}
+
+            {finishedPallets.length > 0 && (
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Concluir Recebimento</CardTitle>
+                        <CardDescription>
+                           Após finalizar e conferir todos os pallets, clique no botão abaixo para concluir o recebimento da NF.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                        <Button onClick={handleFinishReceiving} disabled={inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
+                            <CheckCircle className="mr-2"/>
+                            {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
+                        </Button>
+                    </CardFooter>
+                 </Card>
             )}
         </div>
     );
