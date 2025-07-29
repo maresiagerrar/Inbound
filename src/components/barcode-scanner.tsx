@@ -321,125 +321,128 @@ export default function BarcodeScanner() {
                 </CardContent>
             </Card>
 
-            <fieldset disabled={!lpn || inbound.status === 'Recebido'} className="space-y-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Plus />
-                            Adicionar Caixa
-                        </CardTitle>
-                        <CardDescription>
-                            Insira o código de barras e clique em adicionar. Cada caixa representa {UNITS_PER_BOX.toLocaleString()} unidades.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid lg:grid-cols-2 gap-8">
-                        <div className="space-y-4">
-                            <div>
-                                <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
-                                <div className="flex flex-col sm:flex-row gap-2 mt-1">
-                                    <Input 
-                                        ref={manualBarcodeInputRef}
-                                        id="manual-barcode"
-                                        placeholder="Insira o código de barras da caixa"
-                                        value={manualBarcode}
-                                        onChange={(e) => setManualBarcode(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
-                                    />
-                                    <Button onClick={handleManualAdd} disabled={!foundProduct} className="w-full sm:w-auto">
-                                        <Plus className="mr-2"/>
-                                        Adicionar
-                                    </Button>
+            {lpn && inbound.status !== 'Recebido' && (
+                <div className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Plus />
+                                Adicionar Caixa
+                            </CardTitle>
+                            <CardDescription>
+                                Insira o código de barras e clique em adicionar. Cada caixa representa {UNITS_PER_BOX.toLocaleString()} unidades.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid lg:grid-cols-2 gap-8">
+                            <div className="space-y-4">
+                                <div>
+                                    <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
+                                    <div className="flex flex-col sm:flex-row gap-2 mt-1">
+                                        <Input 
+                                            ref={manualBarcodeInputRef}
+                                            id="manual-barcode"
+                                            placeholder="Insira o código de barras da caixa"
+                                            value={manualBarcode}
+                                            onChange={(e) => setManualBarcode(e.target.value)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
+                                        />
+                                        <Button onClick={handleManualAdd} disabled={!foundProduct} className="w-full sm:w-auto">
+                                            <Plus className="mr-2"/>
+                                            Adicionar
+                                        </Button>
+                                    </div>
                                 </div>
+                                <div>
+                                    <Label htmlFor="found-product" className="flex items-center gap-2">
+                                        <Package />
+                                        Produto Encontrado
+                                    </Label>
+                                    <Input 
+                                        id="found-product"
+                                        readOnly 
+                                        value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
+                                        className={cn(
+                                            "mt-1", 
+                                            !foundProduct && "text-muted-foreground italic"
+                                        )}
+                                    />
+                                </div>
+                                <Alert>
+                                    <AlertTitle>Entrada Manual</AlertTitle>
+                                    <AlertDescription>
+                                        Esta página está configurada para entrada manual de códigos de barras.
+                                    </AlertDescription>
+                                </Alert>
                             </div>
-                            <div>
-                                <Label htmlFor="found-product" className="flex items-center gap-2">
-                                    <Package />
-                                    Produto Encontrado
-                                </Label>
-                                <Input 
-                                    id="found-product"
-                                    readOnly 
-                                    value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
-                                    className={cn(
-                                        "mt-1", 
-                                        !foundProduct && "text-muted-foreground italic"
-                                    )}
-                                />
+                            <div className="space-y-4">
+                                <Card>
+                                    <CardHeader className="pb-2">
+                                        <CardTitle className="text-lg">Resumo do Pallet Atual</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4 pt-4">
+                                        <div className="flex items-center justify-between">
+                                            <Label className="text-muted-foreground">Caixas</Label>
+                                            <span className="font-bold text-2xl text-primary">{scannedBoxes.length}</span>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <Label className="text-muted-foreground">Unidades</Label>
+                                            <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                                <Card>
+                                    <CardHeader className="pb-2">
+                                        <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
+                                        {scannedBoxes.length === 0 ? (
+                                            <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
+                                        ) : (
+                                            scannedBoxes.map((box, index) => (
+                                                <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
+                                                    <div className="flex items-center gap-2">
+                                                      <span className="font-bold text-muted-foreground">{scannedBoxes.length - index}-</span>
+                                                      <div className="flex flex-col flex-1 truncate">
+                                                        <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
+                                                        <span className="truncate">{box.description}</span>
+                                                      </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                      <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
+                                                      <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
+                                                          <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
+                                                          <span className="sr-only">Remover</span>
+                                                      </Button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                        </div>
+                                    </CardContent>
+                                </Card>
                             </div>
-                            <Alert>
-                                <AlertTitle>Entrada Manual</AlertTitle>
-                                <AlertDescription>
-                                    Esta página está configurada para entrada manual de códigos de barras.
-                                </AlertDescription>
-                            </Alert>
-                        </div>
-                        <div className="space-y-4">
-                            <Card>
-                                <CardHeader className="pb-2">
-                                    <CardTitle className="text-lg">Resumo do Pallet Atual</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4 pt-4">
-                                    <div className="flex items-center justify-between">
-                                        <Label className="text-muted-foreground">Caixas</Label>
-                                        <span className="font-bold text-2xl text-primary">{scannedBoxes.length}</span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <Label className="text-muted-foreground">Unidades</Label>
-                                        <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader className="pb-2">
-                                    <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
-                                    {scannedBoxes.length === 0 ? (
-                                        <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
-                                    ) : (
-                                        scannedBoxes.map((box, index) => (
-                                            <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
-                                                <div className="flex items-center gap-2">
-                                                  <span className="font-bold text-muted-foreground">{scannedBoxes.length - index}-</span>
-                                                  <div className="flex flex-col flex-1 truncate">
-                                                    <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
-                                                    <span className="truncate">{box.description}</span>
-                                                  </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                  <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
-                                                  <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
-                                                      <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
-                                                      <span className="sr-only">Remover</span>
-                                                  </Button>
-                                                </div>
-                                            </div>
-                                        ))
-                                    )}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    </CardContent>
-                    <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-2 border-t pt-6">
-                         <div className="flex flex-col sm:flex-row gap-2 w-full">
-                            <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                <Trash2 className="mr-2"/>
-                                Limpar Caixas
+                        </CardContent>
+                        <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-2 border-t pt-6">
+                             <div className="flex flex-col sm:flex-row gap-2 w-full">
+                                <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                    <Trash2 className="mr-2"/>
+                                    Limpar Caixas
+                                </Button>
+                                <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                    <Archive className="mr-2"/>
+                                    Finalizar Pallet
+                                </Button>
+                             </div>
+                            <Button onClick={handleFinishReceiving} disabled={finishedPallets.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
+                                <CheckCircle className="mr-2"/>
+                                {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
                             </Button>
-                            <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                <Archive className="mr-2"/>
-                                Finalizar Pallet
-                            </Button>
-                         </div>
-                        <Button onClick={handleFinishReceiving} disabled={finishedPallets.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
-                            <CheckCircle className="mr-2"/>
-                            {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
-                        </Button>
-                    </CardFooter>
-                </Card>
-            </fieldset>
+                        </CardFooter>
+                    </Card>
+                </div>
+            )}
+           
 
             {finishedPallets.length > 0 && (
                 <Card>
