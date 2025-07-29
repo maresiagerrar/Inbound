@@ -398,11 +398,14 @@ export default function BarcodeScanner() {
                                     {scannedBoxes.length === 0 ? (
                                         <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
                                     ) : (
-                                        scannedBoxes.map((box) => (
+                                        scannedBoxes.map((box, index) => (
                                             <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
-                                                <div className="flex flex-col flex-1 truncate">
-                                                  <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
-                                                  <span className="truncate">{box.description}</span>
+                                                <div className="flex items-center gap-2">
+                                                  <span className="font-bold text-muted-foreground">{scannedBoxes.length - index}-</span>
+                                                  <div className="flex flex-col flex-1 truncate">
+                                                    <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
+                                                    <span className="truncate">{box.description}</span>
+                                                  </div>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                   <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
