@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,15 @@ type Receipt = {
   quantity: string;
 };
 
+type InboundData = {
+  receipts: Receipt[];
+  accessKey: string;
+  nfNumber: string;
+  vehiclePlate: string;
+  savedAt: string;
+  status: "Pendente";
+};
+
 export default function InboundReceiptManager() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -25,6 +35,7 @@ export default function InboundReceiptManager() {
   const [vehiclePlate, setVehiclePlate] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -106,7 +117,6 @@ export default function InboundReceiptManager() {
               description: `Foram extraídos ${extractedReceipts.length} registros do arquivo ${file.name}. Por favor, revise os dados.`,
             });
           } else {
-             // Handle other file types or show error
             toast({
               variant: "destructive",
               title: "Tipo de Arquivo Não Suportado",
@@ -163,14 +173,40 @@ export default function InboundReceiptManager() {
 
   const handleSave = async () => {
     setIsSaving(true);
+    
+    const newInbound: Omit<InboundData, 'savedAt'> = {
+        receipts,
+        accessKey,
+        nfNumber,
+        vehiclePlate,
+        status: "Pendente"
+    };
+
     // Simulate API call to save data
     await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log("Saved Data:", {receipts, accessKey, nfNumber, vehiclePlate});
-    setIsSaving(false);
-    toast({
-      title: "Sucesso!",
-      description: `Todos os ${receipts.length} recebimento(s) foram salvos com segurança.`,
-    });
+
+    try {
+        const existingInbounds: InboundData[] = JSON.parse(localStorage.getItem("inbounds") || "[]");
+        const updatedInbounds = [...existingInbounds, { ...newInbound, savedAt: new Date().toISOString() }];
+        localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
+        
+        setIsSaving(false);
+        toast({
+          title: "Sucesso!",
+          description: `Todos os ${receipts.length} recebimento(s) foram salvos com segurança.`,
+        });
+        
+        router.push('/dashboard');
+
+    } catch (error) {
+        console.error("Erro ao salvar no localStorage:", error);
+        toast({
+            variant: "destructive",
+            title: "Erro ao Salvar",
+            description: "Não foi possível salvar os dados no seu navegador.",
+        });
+        setIsSaving(false);
+    }
   };
 
   return (

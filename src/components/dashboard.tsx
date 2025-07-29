@@ -1,0 +1,146 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ArrowLeft, Clock, Inbox, PackageCheck } from "lucide-react";
+import Link from "next/link";
+import { Button } from "./ui/button";
+
+type Receipt = {
+  id: number;
+  sku: string;
+  description: string;
+  quantity: string;
+};
+
+type InboundData = {
+  receipts: Receipt[];
+  accessKey: string;
+  nfNumber: string;
+  vehiclePlate: string;
+  savedAt: string;
+  status: "Pendente";
+};
+
+export default function Dashboard() {
+  const [inbounds, setInbounds] = useState<InboundData[]>([]);
+
+  useEffect(() => {
+    const savedInbounds = localStorage.getItem("inbounds");
+    if (savedInbounds) {
+      setInbounds(JSON.parse(savedInbounds));
+    }
+  }, []);
+
+  const totalQuantityReceived = inbounds.reduce((total, inbound) => {
+    return total + inbound.receipts.reduce((inboundTotal, receipt) => {
+      return inboundTotal + parseInt(receipt.quantity, 10);
+    }, 0);
+  }, 0);
+
+  const pendingInboundsCount = inbounds.filter(inbound => inbound.status === "Pendente").length;
+
+  const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[inbounds.length - 1].savedAt).toLocaleString() : "N/A";
+
+  return (
+    <div className="w-full">
+      <div className="flex justify-between items-center mb-8">
+        <header className="text-left">
+          <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+            Dashboard de Recebimentos
+          </h1>
+          <p className="mt-3 text-lg text-muted-foreground">
+            Visualize o status dos seus recebimentos.
+          </p>
+        </header>
+        <Button asChild>
+          <Link href="/">
+            <ArrowLeft className="mr-2" />
+            Voltar para o Gerenciador
+          </Link>
+        </Button>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-3 mb-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Recebimentos Pendentes</CardTitle>
+            <Inbox className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{pendingInboundsCount}</div>
+            <p className="text-xs text-muted-foreground">
+              Total de recebimentos aguardando processamento.
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Quantidade Total Recebida</CardTitle>
+            <PackageCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalQuantityReceived.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">
+              Soma das unidades de todos os recebimentos.
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Última Alocação</CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{lastAllocationTime}</div>
+            <p className="text-xs text-muted-foreground">
+              Data e hora do último salvamento.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Histórico de Recebimentos</CardTitle>
+          <CardDescription>Lista de todos os recebimentos salvos.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Número da NF</TableHead>
+                <TableHead>Chave de Acesso</TableHead>
+                <TableHead>Placa do Veículo</TableHead>
+                <TableHead>Itens</TableHead>
+                <TableHead>Data de Salvamento</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {inbounds.map((inbound, index) => (
+                <TableRow key={index}>
+                  <TableCell>{inbound.nfNumber}</TableCell>
+                  <TableCell className="font-mono text-xs">{inbound.accessKey}</TableCell>
+                  <TableCell>{inbound.vehiclePlate}</TableCell>
+                  <TableCell>{inbound.receipts.length}</TableCell>
+                  <TableCell>{new Date(inbound.savedAt).toLocaleString()}</TableCell>
+                  <TableCell>{inbound.status}</TableCell>
+                </TableRow>
+              ))}
+              {inbounds.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                        Nenhum recebimento salvo ainda.
+                    </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+    </div>
+  );
+}
