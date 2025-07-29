@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Clock, Inbox, PackageCheck } from "lucide-react";
+import { ArrowLeft, Clock, Inbox, PackageCheck, ScanLine } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
 
@@ -45,7 +45,7 @@ export default function Dashboard() {
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex justify-between items-start mb-8 flex-wrap gap-4">
         <header className="text-left">
           <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
             Dashboard de Recebimentos
@@ -54,12 +54,20 @@ export default function Dashboard() {
             Visualize o status dos seus recebimentos.
           </p>
         </header>
-        <Button asChild>
-          <Link href="/">
-            <ArrowLeft className="mr-2" />
-            Voltar para o Gerenciador
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild>
+            <Link href="/">
+              <ArrowLeft className="mr-2" />
+              Voltar para o Gerenciador
+            </Link>
+          </Button>
+           <Button asChild variant="outline">
+            <Link href="/scan">
+              <ScanLine className="mr-2" />
+              Escanear Recebimento
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3 mb-8">
