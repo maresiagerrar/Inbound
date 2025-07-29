@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2 } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2, Truck } from 'lucide-react';
 import Link from 'next/link';
 
 type InboundData = {
@@ -25,6 +25,7 @@ export default function BarcodeScanner() {
     const [lastScanned, setLastScanned] = useState<string>('');
     const [manualBarcode, setManualBarcode] = useState<string>('');
     const [inbound, setInbound] = useState<InboundData | null>(null);
+    const [lpn, setLpn] = useState<string>('');
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -151,89 +152,115 @@ export default function BarcodeScanner() {
             </Card>
 
             <Card>
-                <CardHeader>
+                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        <Plus />
-                        Adicionar Caixa
+                        <Truck className="h-5 w-5" />
+                        Informar LPN (Placa)
                     </CardTitle>
                     <CardDescription>
-                        Insira o código de barras e clique em adicionar. Cada caixa representa {UNITS_PER_BOX.toLocaleString()} unidades.
+                        Primeiro, informe o LPN (License Plate Number) do veículo ou pallet antes de adicionar as caixas.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-8">
-                    <div className="space-y-4">
-                        <Label htmlFor="manual-barcode">Código de Barras</Label>
-                        <div className="flex gap-2">
-                            <Input 
-                                id="manual-barcode"
-                                placeholder="Insira o código de barras"
-                                value={manualBarcode}
-                                onChange={(e) => setManualBarcode(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
-                            />
-                            <Button onClick={handleManualAdd}>
-                                <Plus className="mr-2"/>
-                                Adicionar
-                            </Button>
-                        </div>
-                         <Alert>
-                            <AlertTitle>Recebimento sem Câmera</AlertTitle>
-                            <AlertDescription>
-                                Esta página está configurada para entrada manual de códigos de barras.
-                            </AlertDescription>
-                        </Alert>
-                    </div>
-                    <div className="space-y-4">
-                        <Card>
-                             <CardHeader className="pb-2">
-                                <CardTitle className="text-lg">Resumo do Recebimento</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-muted-foreground">Caixas Adicionadas</Label>
-                                    <span className="font-bold text-2xl text-primary">{scannedBoxes.length}</span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <Label className="text-muted-foreground">Quantidade Total</Label>
-                                    <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
-                                </div>
-                                <div>
-                                    <Label className="text-muted-foreground">Último Código Adicionado</Label>
-                                    <Input value={lastScanned} readOnly className="font-mono mt-1" placeholder="Nenhum código adicionado" />
-                                </div>
-                            </CardContent>
-                        </Card>
-                         <Card>
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
-                                {scannedBoxes.length === 0 ? (
-                                    <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
-                                ) : (
-                                    scannedBoxes.map((box) => (
-                                        <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm">
-                                            <span className="font-mono truncate">{box.barcode}</span>
-                                        </div>
-                                    ))
-                                )}
-                                </div>
-                            </CardContent>
-                        </Card>
+                <CardContent>
+                     <div className="max-w-md space-y-2">
+                        <Label htmlFor="lpn">LPN do Veículo/Pallet</Label>
+                        <Input 
+                            id="lpn"
+                            placeholder="Insira o LPN"
+                            value={lpn}
+                            onChange={(e) => setLpn(e.target.value)}
+                            disabled={inbound.status === 'Recebido'}
+                        />
                     </div>
                 </CardContent>
-                 <CardFooter className="flex justify-between items-center gap-2 border-t pt-6">
-                     <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0}>
-                        <Trash2 className="mr-2"/>
-                        Limpar Caixas
-                    </Button>
-                    <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white">
-                        <CheckCircle className="mr-2"/>
-                        {inbound.status === 'Recebido' ? 'Recebimento Concluído' : 'Finalizar Recebimento'}
-                    </Button>
-                </CardFooter>
             </Card>
+
+            <fieldset disabled={!lpn || inbound.status === 'Recebido'} className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Plus />
+                            Adicionar Caixa
+                        </CardTitle>
+                        <CardDescription>
+                            Insira o código de barras e clique em adicionar. Cada caixa representa {UNITS_PER_BOX.toLocaleString()} unidades.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid md:grid-cols-2 gap-8">
+                        <div className="space-y-4">
+                            <Label htmlFor="manual-barcode">Código de Barras</Label>
+                            <div className="flex gap-2">
+                                <Input 
+                                    id="manual-barcode"
+                                    placeholder="Insira o código de barras"
+                                    value={manualBarcode}
+                                    onChange={(e) => setManualBarcode(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
+                                />
+                                <Button onClick={handleManualAdd}>
+                                    <Plus className="mr-2"/>
+                                    Adicionar
+                                </Button>
+                            </div>
+                            <Alert>
+                                <AlertTitle>Recebimento sem Câmera</AlertTitle>
+                                <AlertDescription>
+                                    Esta página está configurada para entrada manual de códigos de barras.
+                                </AlertDescription>
+                            </Alert>
+                        </div>
+                        <div className="space-y-4">
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-lg">Resumo do Recebimento</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <Label className="text-muted-foreground">Caixas Adicionadas</Label>
+                                        <span className="font-bold text-2xl text-primary">{scannedBoxes.length}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <Label className="text-muted-foreground">Quantidade Total</Label>
+                                        <span className="font-bold text-2xl">{totalQuantity.toLocaleString()}</span>
+                                    </div>
+                                    <div>
+                                        <Label className="text-muted-foreground">Último Código Adicionado</Label>
+                                        <Input value={lastScanned} readOnly className="font-mono mt-1" placeholder="Nenhum código adicionado" />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
+                                    {scannedBoxes.length === 0 ? (
+                                        <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
+                                    ) : (
+                                        scannedBoxes.map((box) => (
+                                            <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm">
+                                                <span className="font-mono truncate">{box.barcode}</span>
+                                            </div>
+                                        ))
+                                    )}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </CardContent>
+                    <CardFooter className="flex justify-between items-center gap-2 border-t pt-6">
+                        <Button variant="outline" onClick={handleClear} disabled={scannedBoxes.length === 0}>
+                            <Trash2 className="mr-2"/>
+                            Limpar Caixas
+                        </Button>
+                        <Button onClick={handleFinishReceiving} disabled={scannedBoxes.length === 0 || inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white">
+                            <CheckCircle className="mr-2"/>
+                            {inbound.status === 'Recebido' ? 'Recebimento Concluído' : 'Finalizar Recebimento'}
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </fieldset>
         </div>
     );
 }
