@@ -8,11 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2, Truck } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, KeyRound, Plus, ScanLine, Trash2, Truck, Package } from 'lucide-react';
 import Link from 'next/link';
 
+type Receipt = {
+  id: number;
+  sku: string;
+  description: string;
+  quantity: string;
+};
+
 type InboundData = {
-  receipts: any[]; // Simplified for this component
+  receipts: Receipt[];
   accessKey: string;
   nfNumber: string;
   vehiclePlate: string;
@@ -21,11 +28,12 @@ type InboundData = {
 };
 
 export default function BarcodeScanner() {
-    const [scannedBoxes, setScannedBoxes] = useState<{ id: number, barcode: string }[]>([]);
+    const [scannedBoxes, setScannedBoxes] = useState<{ id: number, barcode: string, description: string }[]>([]);
     const [lastScanned, setLastScanned] = useState<string>('');
     const [manualBarcode, setManualBarcode] = useState<string>('');
     const [inbound, setInbound] = useState<InboundData | null>(null);
     const [lpn, setLpn] = useState<string>('');
+    const [foundProductDescription, setFoundProductDescription] = useState<string | null>(null);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -50,28 +58,43 @@ export default function BarcodeScanner() {
         }
     }, [accessKey]);
 
+    useEffect(() => {
+      if (manualBarcode.trim() && inbound?.receipts) {
+          const barcodeToSearch = `240${manualBarcode.trim()}`;
+          const foundProduct = inbound.receipts.find(r => r.sku === barcodeToSearch);
+          if (foundProduct) {
+              setFoundProductDescription(foundProduct.description);
+          } else {
+              setFoundProductDescription(null);
+          }
+      } else {
+          setFoundProductDescription(null);
+      }
+    }, [manualBarcode, inbound]);
+
     const UNITS_PER_BOX = 10000;
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
 
     const handleManualAdd = () => {
-        if (!manualBarcode.trim()) {
+        if (!manualBarcode.trim() || !foundProductDescription) {
             toast({
                 variant: 'destructive',
-                title: 'Código de Barras Inválido',
-                description: 'Por favor, insira um código de barras.',
+                title: 'Produto não encontrado',
+                description: 'O código de barras inserido não corresponde a nenhum produto na NF.',
             });
             return;
         }
 
         const barcode = `240${manualBarcode.trim()}`;
         setLastScanned(barcode);
-        const newBox = { id: Date.now(), barcode };
-        setScannedBoxes(prev => [...prev, newBox]);
-        setManualBarcode(''); // Clear input after adding
+        const newBox = { id: Date.now(), barcode, description: foundProductDescription };
+        setScannedBoxes(prev => [newBox, ...prev]);
+        setManualBarcode('');
         toast({
             title: 'Caixa Adicionada!',
-            description: `Código: ${barcode}`,
+            description: `${foundProductDescription} (Código: ${barcode})`,
         });
+        manualBarcodeInputRef.current?.focus();
     }
 
     const handleClear = () => {
@@ -199,20 +222,37 @@ export default function BarcodeScanner() {
                     </CardHeader>
                     <CardContent className="grid md:grid-cols-2 gap-8">
                         <div className="space-y-4">
-                            <Label htmlFor="manual-barcode">Código de Barras</Label>
-                            <div className="flex gap-2">
+                            <div>
+                                <Label htmlFor="manual-barcode">Código de Barras</Label>
+                                <div className="flex gap-2">
+                                    <Input 
+                                        ref={manualBarcodeInputRef}
+                                        id="manual-barcode"
+                                        placeholder="Insira o código de barras"
+                                        value={manualBarcode}
+                                        onChange={(e) => setManualBarcode(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
+                                    />
+                                    <Button onClick={handleManualAdd} disabled={!foundProductDescription}>
+                                        <Plus className="mr-2"/>
+                                        Adicionar
+                                    </Button>
+                                </div>
+                            </div>
+                            <div>
+                                <Label htmlFor="found-product" className="flex items-center gap-2">
+                                    <Package />
+                                    Produto Encontrado
+                                </Label>
                                 <Input 
-                                    ref={manualBarcodeInputRef}
-                                    id="manual-barcode"
-                                    placeholder="Insira o código de barras"
-                                    value={manualBarcode}
-                                    onChange={(e) => setManualBarcode(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
+                                    id="found-product"
+                                    readOnly 
+                                    value={foundProductDescription || 'Nenhum produto encontrado.'}
+                                    className={cn(
+                                        "mt-1", 
+                                        !foundProductDescription && "text-muted-foreground italic"
+                                    )}
                                 />
-                                <Button onClick={handleManualAdd}>
-                                    <Plus className="mr-2"/>
-                                    Adicionar
-                                </Button>
                             </div>
                             <Alert>
                                 <AlertTitle>Recebimento sem Câmera</AlertTitle>
@@ -243,7 +283,7 @@ export default function BarcodeScanner() {
                             </Card>
                             <Card>
                                 <CardHeader className="pb-2">
-                                    <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas</CardTitle>
+                                    <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <div className="max-h-48 overflow-y-auto space-y-2 pr-2">
@@ -252,7 +292,8 @@ export default function BarcodeScanner() {
                                     ) : (
                                         scannedBoxes.map((box) => (
                                             <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm">
-                                                <span className="font-mono truncate">{box.barcode}</span>
+                                                <span className="truncate flex-1">{box.description}</span>
+                                                <span className="font-mono text-xs text-muted-foreground">{box.barcode}</span>
                                             </div>
                                         ))
                                     )}
