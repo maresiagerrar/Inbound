@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, FileText, Trash2, Save, CircleX, Loader2, KeyRound, Truck, Hash } from "lucide-react";
+import { Progress } from "./ui/progress";
 
 type Receipt = {
   id: number;
@@ -33,6 +34,7 @@ export default function InboundReceiptManager() {
   const [accessKey, setAccessKey] = useState("");
   const [nfNumber, setNfNumber] = useState("");
   const [vehiclePlate, setVehiclePlate] = useState("");
+  const [progress, setProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const router = useRouter();
@@ -146,6 +148,7 @@ export default function InboundReceiptManager() {
     setAccessKey("");
     setNfNumber("");
     setVehiclePlate("");
+    setProgress(0);
     if (fileInputRef.current) {
         fileInputRef.current.value = "";
     }
@@ -173,7 +176,12 @@ export default function InboundReceiptManager() {
 
   const handleSave = async () => {
     setIsSaving(true);
-    
+    setProgress(0);
+
+    const progressInterval = setInterval(() => {
+        setProgress(prev => (prev >= 95 ? prev : prev + 5));
+    }, 80);
+
     const newInbound: Omit<InboundData, 'savedAt'> = {
         receipts,
         accessKey,
@@ -185,18 +193,23 @@ export default function InboundReceiptManager() {
     // Simulate API call to save data
     await new Promise(resolve => setTimeout(resolve, 1500));
 
+    clearInterval(progressInterval);
+    setProgress(100);
+
     try {
         const existingInbounds: InboundData[] = JSON.parse(localStorage.getItem("inbounds") || "[]");
         const updatedInbounds = [...existingInbounds, { ...newInbound, savedAt: new Date().toISOString() }];
         localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
         
-        setIsSaving(false);
         toast({
           title: "Sucesso!",
           description: `Todos os ${receipts.length} recebimento(s) foram salvos com segurança.`,
         });
         
-        router.push('/dashboard');
+        // Wait a bit for the user to see the progress bar complete
+        setTimeout(() => {
+            router.push('/dashboard');
+        }, 500);
 
     } catch (error) {
         console.error("Erro ao salvar no localStorage:", error);
@@ -206,6 +219,7 @@ export default function InboundReceiptManager() {
             description: "Não foi possível salvar os dados no seu navegador.",
         });
         setIsSaving(false);
+        setProgress(0);
     }
   };
 
@@ -313,12 +327,18 @@ export default function InboundReceiptManager() {
                 </TableBody>
               </Table>
             </div>
+             {isSaving && (
+              <div className="mt-4 space-y-2">
+                  <Label>Salvando...</Label>
+                  <Progress value={progress} className="w-full" />
+              </div>
+            )}
           </div>
         )}
       </CardContent>
       {receipts.length > 0 && (
         <CardFooter className="flex justify-end gap-2 border-t border-border pt-6">
-            <Button variant="outline" onClick={handleClear}>
+            <Button variant="outline" onClick={handleClear} disabled={isSaving}>
                 <CircleX className="mr-2 h-4 w-4" />
                 Limpar Tudo
             </Button>
