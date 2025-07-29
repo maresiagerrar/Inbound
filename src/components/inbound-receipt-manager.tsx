@@ -4,9 +4,10 @@ import { useState, useRef, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, FileText, Trash2, Save, CircleX, Loader2 } from "lucide-react";
+import { Upload, FileText, Trash2, Save, CircleX, Loader2, KeyRound, Truck, Hash } from "lucide-react";
 
 type Receipt = {
   id: number;
@@ -19,6 +20,9 @@ export default function InboundReceiptManager() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [accessKey, setAccessKey] = useState("");
+  const [nfNumber, setNfNumber] = useState("");
+  const [vehiclePlate, setVehiclePlate] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -33,6 +37,17 @@ export default function InboundReceiptManager() {
           if (file.type === "text/xml" || file.name.endsWith(".xml")) {
             const parser = new DOMParser();
             const xmlDoc = parser.parseFromString(content, "text/xml");
+            
+            const nfNumberNode = xmlDoc.getElementsByTagName("nNF")[0];
+            if(nfNumberNode) {
+              setNfNumber(nfNumberNode.textContent || "");
+            }
+
+            const accessKeyNode = xmlDoc.getElementsByTagName("chNFe")[0];
+            if(accessKeyNode) {
+              setAccessKey(accessKeyNode.textContent || "");
+            }
+
             const detElements = xmlDoc.getElementsByTagName("det");
             if (detElements.length === 0) {
               // Fallback for namespaced XML
@@ -118,12 +133,15 @@ export default function InboundReceiptManager() {
   const handleClear = () => {
     setReceipts([]);
     setFileName(null);
+    setAccessKey("");
+    setNfNumber("");
+    setVehiclePlate("");
     if (fileInputRef.current) {
         fileInputRef.current.value = "";
     }
     toast({
         title: "Cleared",
-        description: "All data has been cleared from the table.",
+        description: "All data has been cleared.",
     });
   }
 
@@ -147,8 +165,8 @@ export default function InboundReceiptManager() {
     setIsSaving(true);
     // Simulate API call to save data
     await new Promise(resolve => setTimeout(resolve, 1500));
+    console.log("Saved Data:", {receipts, accessKey, nfNumber, vehiclePlate});
     setIsSaving(false);
-    console.log("Saved Data:", receipts);
     toast({
       title: "Success!",
       description: `All ${receipts.length} receipt(s) have been saved securely.`,
@@ -188,52 +206,77 @@ export default function InboundReceiptManager() {
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="font-headline text-muted-foreground w-[180px]">SKU</TableHead>
-                  <TableHead className="font-headline text-muted-foreground">Description</TableHead>
-                  <TableHead className="font-headline text-muted-foreground w-[150px]">Quantity</TableHead>
-                  <TableHead className="w-[50px] text-right font-headline text-muted-foreground">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {receipts.map(receipt => (
-                  <TableRow key={receipt.id}>
-                    <TableCell>
-                      <Input
-                        value={receipt.sku}
-                        onChange={e => handleInputChange(receipt.id, 'sku', e.target.value)}
-                        className="font-mono text-sm"
-                        aria-label={`SKU for row ${receipt.id}`}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        value={receipt.description}
-                        onChange={e => handleInputChange(receipt.id, 'description', e.target.value)}
-                        className="text-sm"
-                        aria-label={`Description for row ${receipt.id}`}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        value={receipt.quantity}
-                        onChange={e => handleInputChange(receipt.id, 'quantity', e.target.value)}
-                        className="text-sm"
-                        aria-label={`Quantity for row ${receipt.id}`}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => handleDeleteRow(receipt.id)} aria-label={`Delete row ${receipt.id}`}>
-                        <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
-                      </Button>
-                    </TableCell>
+          <div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 p-4 border border-border/70 rounded-lg bg-secondary/30">
+                <div className="space-y-2">
+                    <Label htmlFor="nfNumber" className="flex items-center gap-2 text-muted-foreground">
+                        <Hash className="h-4 w-4" />
+                        NF Number
+                    </Label>
+                    <Input id="nfNumber" value={nfNumber} onChange={(e) => setNfNumber(e.target.value)} placeholder="NF Number" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="accessKey" className="flex items-center gap-2 text-muted-foreground">
+                        <KeyRound className="h-4 w-4" />
+                        Access Key
+                    </Label>
+                    <Input id="accessKey" value={accessKey} onChange={(e) => setAccessKey(e.target.value)} placeholder="Access Key" />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="vehiclePlate" className="flex items-center gap-2 text-muted-foreground">
+                        <Truck className="h-4 w-4" />
+                        Vehicle Plate
+                    </Label>
+                    <Input id="vehiclePlate" value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Vehicle Plate" />
+                </div>
+            </div>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="font-headline text-muted-foreground w-[180px]">SKU</TableHead>
+                    <TableHead className="font-headline text-muted-foreground">Description</TableHead>
+                    <TableHead className="font-headline text-muted-foreground w-[150px]">Quantity</TableHead>
+                    <TableHead className="w-[50px] text-right font-headline text-muted-foreground">Action</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {receipts.map(receipt => (
+                    <TableRow key={receipt.id}>
+                      <TableCell>
+                        <Input
+                          value={receipt.sku}
+                          onChange={e => handleInputChange(receipt.id, 'sku', e.target.value)}
+                          className="font-mono text-sm"
+                          aria-label={`SKU for row ${receipt.id}`}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          value={receipt.description}
+                          onChange={e => handleInputChange(receipt.id, 'description', e.target.value)}
+                          className="text-sm"
+                          aria-label={`Description for row ${receipt.id}`}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          value={receipt.quantity}
+                          onChange={e => handleInputChange(receipt.id, 'quantity', e.target.value)}
+                          className="text-sm"
+                          aria-label={`Quantity for row ${receipt.id}`}
+                        />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" onClick={() => handleDeleteRow(receipt.id)} aria-label={`Delete row ${receipt.id}`}>
+                          <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </div>
         )}
       </CardContent>
