@@ -70,6 +70,7 @@ export default function BarcodeScanner() {
     const [finishedPallets, setFinishedPallets] = useState<FinishedPallet[]>([]);
     const [palletStartTime, setPalletStartTime] = useState<Date | null>(null);
     const [skuMismatchError, setSkuMismatchError] = useState<string | null>(null);
+    const [quantityExceededError, setQuantityExceededError] = useState<string | null>(null);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const accessKey = searchParams.get('accessKey');
@@ -117,7 +118,7 @@ export default function BarcodeScanner() {
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
 
     const handleManualAdd = () => {
-        if (!manualBarcode.trim() || !foundProduct) {
+        if (!manualBarcode.trim() || !foundProduct || !inbound) {
             toast({
                 variant: 'destructive',
                 title: 'Produto não encontrado',
@@ -128,6 +129,22 @@ export default function BarcodeScanner() {
         
         if (scannedBoxes.length > 0 && scannedBoxes[0].sku !== foundProduct.sku) {
             setSkuMismatchError(scannedBoxes[0].sku);
+            return;
+        }
+
+        const nfItem = inbound.receipts.find(r => r.sku === foundProduct.sku);
+        const expectedQuantity = nfItem ? parseInt(nfItem.quantity, 10) : 0;
+
+        const receivedInPallets = finishedPallets.reduce((total, pallet) => {
+            const skuData = pallet.skuSummary[foundProduct.sku];
+            return total + (skuData ? skuData.count : 0);
+        }, 0);
+        
+        const receivedInCurrentBox = scannedBoxes.filter(b => b.sku === foundProduct.sku).length;
+        const totalReceivedBoxes = receivedInPallets + receivedInCurrentBox;
+        
+        if ((totalReceivedBoxes + 1) * UNITS_PER_BOX > expectedQuantity) {
+            setQuantityExceededError(`O recebimento para o SKU ${foundProduct.sku} excederá a quantidade da NF (${expectedQuantity.toLocaleString()} un).`);
             return;
         }
 
@@ -258,6 +275,19 @@ export default function BarcodeScanner() {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogAction onClick={() => setSkuMismatchError(null)}>
+                        Entendi
+                    </AlertDialogAction>
+                </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog open={!!quantityExceededError} onOpenChange={(open) => !open && setQuantityExceededError(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-destructive">Quantidade Excedida</AlertDialogTitle>
+                        <AlertDialogDescription>
+                           {quantityExceededError}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogAction onClick={() => setQuantityExceededError(null)}>
                         Entendi
                     </AlertDialogAction>
                 </AlertDialogContent>
