@@ -388,7 +388,7 @@ export default function BarcodeScanner() {
                 </AlertDialogContent>
             </AlertDialog>
             <div
-                className="p-6 shadow-md"
+                className="p-6 shadow-md rounded-lg"
                 style={{
                 background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
                 }}
@@ -620,5 +620,3 @@ export default function BarcodeScanner() {
         </div>
     );
 }
-
-    

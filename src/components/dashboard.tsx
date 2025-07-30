@@ -74,23 +74,23 @@ export default function Dashboard() {
     });
   }
 
-  const getStatusVariant = (status: InboundData['status']) => {
+  const getStatusVariant = (status: InboundData['status']): {variant: "default" | "secondary" | "destructive" | "outline", className?: string} => {
     switch (status) {
         case 'Pendente':
-            return 'default';
+            return { variant: 'default' };
         case 'Recebendo':
-            return 'secondary';
+            return { variant: 'secondary' };
         case 'Recebido':
-            return 'destructive';
+            return { variant: 'destructive', className: 'bg-green-600 text-white' };
         default:
-            return 'outline';
+            return { variant: 'outline' };
     }
   }
 
   return (
     <div className="w-full">
        <div
-        className="p-6 shadow-md"
+        className="p-6 shadow-md rounded-lg"
         style={{
           background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
         }}
@@ -182,7 +182,7 @@ export default function Dashboard() {
                   <TableCell>{inbound.receipts.length}</TableCell>
                   <TableCell>{new Date(inbound.savedAt).toLocaleString()}</TableCell>
                   <TableCell>
-                     <Badge variant={getStatusVariant(inbound.status)}>{inbound.status}</Badge>
+                     <Badge variant={getStatusVariant(inbound.status).variant} className={getStatusVariant(inbound.status).className}>{inbound.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
