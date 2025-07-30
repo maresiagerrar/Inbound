@@ -336,18 +336,18 @@ export default function BarcodeScanner() {
     return (
         <div>
             <div
-                className="p-4 shadow-md"
+                className="py-3 px-4 shadow-md"
                 style={{
                 background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
                 }}
             >
              <div className="w-full max-w-4xl mx-auto">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <header className="text-left">
-                        <h1 className="font-headline text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+                        <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
                             Recebimento Inbound
                         </h1>
-                        <p className="mt-2 text-base text-muted-foreground">
+                        <p className="text-sm text-muted-foreground">
                             Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
                         </p>
                     </header>

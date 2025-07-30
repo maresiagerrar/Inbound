@@ -90,17 +90,17 @@ export default function Dashboard() {
   return (
     <div>
        <div
-        className="p-4 shadow-md"
+        className="py-3 px-4 shadow-md"
         style={{
           background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
         }}
       >
-        <div className="w-full max-w-7xl mx-auto flex justify-between items-start flex-wrap gap-4">
+        <div className="w-full max-w-7xl mx-auto flex justify-between items-center flex-wrap gap-4">
           <header className="text-left">
-            <h1 className="font-headline text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+            <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
               Dashboard de Recebimentos
             </h1>
-            <p className="mt-2 text-base text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Visualize o status dos seus recebimentos.
             </p>
           </header>
