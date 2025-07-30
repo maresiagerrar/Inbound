@@ -14,9 +14,6 @@ export default function Home() {
             <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
               Gerenciador de Recebimentos
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Faça o upload do seu arquivo XML para começar a processar os recebimentos.
-            </p>
           </header>
         </div>
       </div>
