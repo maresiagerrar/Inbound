@@ -388,11 +388,12 @@ export default function BarcodeScanner() {
                 </AlertDialogContent>
             </AlertDialog>
             <div
-                className="mb-8 rounded-lg p-6 shadow-md"
+                className="p-6 shadow-md"
                 style={{
                 background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
                 }}
             >
+             <div className="w-full max-w-4xl mx-auto">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <header className="text-left">
                         <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
@@ -409,209 +410,213 @@ export default function BarcodeScanner() {
                         </Link>
                     </Button>
                 </div>
+              </div>
             </div>
 
-            <Card className="bg-secondary/30">
-                <CardHeader className="pb-4">
-                    <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
-                </CardHeader>
-                <CardContent className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                    <div className="flex items-center gap-2">
-                        <Hash className="text-muted-foreground h-4 w-4" />
-                        <strong>NF:</strong><span>{inbound.nfNumber}</span>
-                    </div>
-                     <div className="flex items-center gap-2">
-                        <Truck className="text-muted-foreground h-4 w-4" />
-                        <strong>Placa:</strong><span>{inbound.vehiclePlate || 'N/A'}</span>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Truck className="h-5 w-5" />
-                        INFORMAR LPN
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                     <div className="max-w-md space-y-2">
-                        <Input 
-                            ref={lpnInputRef}
-                            id="lpn"
-                            placeholder="Insira o LPN"
-                            value={lpn}
-                            onChange={(e) => setLpn(e.target.value)}
-                            onKeyDown={handleLpnKeyDown}
-                            disabled={inbound.status === 'Recebido'}
-                        />
-                    </div>
-                </CardContent>
-            </Card>
-
-            {lpn && inbound.status !== 'Recebido' && (
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Plus />
-                                Recebimento
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                           <div className="space-y-4">
-                                <div>
-                                    <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
-                                    <div className="flex flex-col sm:flex-row gap-2 mt-1">
-                                        <Input 
-                                            ref={manualBarcodeInputRef}
-                                            id="manual-barcode"
-                                            placeholder="Insira o código de barras da caixa"
-                                            value={manualBarcode}
-                                            onChange={(e) => setManualBarcode(e.target.value)}
-                                            onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
-                                        />
-                                        <Button onClick={handleManualAdd} disabled={!foundProduct} className="w-full sm:w-auto">
-                                            <Plus className="mr-2"/>
-                                            Adicionar
-                                        </Button>
-                                    </div>
-                                </div>
-                                {foundProduct && inbound && (
-                                    <SKUProgressCard 
-                                        sku={foundProduct.sku}
-                                        description={foundProduct.description}
-                                        inbound={inbound}
-                                        finishedPallets={finishedPallets}
-                                        scannedBoxes={scannedBoxes}
-                                    />
-                                )}
-                                <div>
-                                    <Label htmlFor="found-product" className="flex items-center gap-2">
-                                        <Package />
-                                        Produto Encontrado
-                                    </Label>
-                                    <Input 
-                                        id="found-product"
-                                        readOnly 
-                                        value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
-                                        className={cn(
-                                            "mt-1", 
-                                            !foundProduct && "text-muted-foreground italic"
-                                        )}
-                                    />
-                                </div>
-                            </div>
-                           
-                            <Card>
-                                <CardHeader className="flex flex-row items-center justify-between pb-4">
-                                    <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
-                                    <div className="flex items-center gap-6 text-sm">
-                                         <div className="flex items-baseline gap-2">
-                                            <span className="text-muted-foreground">Caixas:</span>
-                                            <span className="font-bold text-xl text-primary">{scannedBoxes.length}</span>
-                                        </div>
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="text-muted-foreground">Unidades:</span>
-                                            <span className="font-bold text-xl">{totalQuantity.toLocaleString()}</span>
-                                        </div>
-                                    </div>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="max-h-64 overflow-y-auto space-y-2 pr-2 border-t pt-4">
-                                    {scannedBoxes.length === 0 ? (
-                                        <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
-                                    ) : (
-                                        scannedBoxes.map((box, index) => (
-                                            <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
-                                                <div className="flex items-center gap-3">
-                                                  <span className="font-bold text-muted-foreground text-base">{scannedBoxes.length - index}</span>
-                                                  <div className="flex flex-col flex-1 truncate">
-                                                    <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
-                                                    <span className="truncate font-medium">{box.description}</span>
-                                                  </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                  <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
-                                                  <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
-                                                      <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
-                                                      <span className="sr-only">Remover</span>
-                                                  </Button>
-                                                </div>
-                                            </div>
-                                        ))
-                                    )}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </CardContent>
-                        <CardFooter className="flex flex-col sm:flex-row justify-end items-center gap-2 border-t pt-6">
-                            <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
-                                <Archive className="mr-2"/>
-                                Finalizar Pallet
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                </div>
-            )}
-           
-            {finishedPallets.length > 0 && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Archive /> Histórico de Pallets Finalizados ({finishedPallets.length})</CardTitle>
+            <div className="w-full max-w-4xl mx-auto space-y-6">
+                <Card className="bg-secondary/30">
+                    <CardHeader className="pb-4">
+                        <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>LPN</TableHead>
-                                    <TableHead>Caixas</TableHead>
-                                    <TableHead>SKUs (Caixas)</TableHead>
-                                    <TableHead>Início</TableHead>
-                                    <TableHead>Fim</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {finishedPallets.map((pallet, index) => (
-                                    <TableRow key={index}>
-                                        <TableCell className="font-bold">{pallet.lpn}</TableCell>
-                                        <TableCell>{pallet.boxCount}</TableCell>
-                                        <TableCell>
-                                            <div className="flex flex-col gap-2">
-                                            {Object.entries(pallet.skuSummary).map(([sku, data]) => (
-                                                <div key={sku} className="text-xs grid grid-cols-1">
-                                                    <div>
-                                                        <span className="font-mono bg-muted p-1 rounded">{sku}</span>
-                                                        <span className="ml-2 font-bold">({data.count} cx)</span>
-                                                    </div>
-                                                    <div className="text-muted-foreground truncate">{data.description}</div>
-                                                </div>
-                                            ))}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>{pallet.startTime.toLocaleTimeString()}</TableCell>
-                                        <TableCell>{pallet.endTime.toLocaleTimeString()}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                    <CardContent className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <div className="flex items-center gap-2">
+                            <Hash className="text-muted-foreground h-4 w-4" />
+                            <strong>NF:</strong><span>{inbound.nfNumber}</span>
+                        </div>
+                         <div className="flex items-center gap-2">
+                            <Truck className="text-muted-foreground h-4 w-4" />
+                            <strong>Placa:</strong><span>{inbound.vehiclePlate || 'N/A'}</span>
+                        </div>
                     </CardContent>
                 </Card>
-            )}
 
-            {finishedPallets.length > 0 && (
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Concluir Recebimento</CardTitle>
+                <Card>
+                     <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Truck className="h-5 w-5" />
+                            INFORMAR LPN
+                        </CardTitle>
                     </CardHeader>
-                    <CardFooter>
-                        <Button onClick={handleFinishReceiving} disabled={inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
-                            <CheckCircle className="mr-2"/>
-                            {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
-                        </Button>
-                    </CardFooter>
-                 </Card>
-            )}
+                    <CardContent>
+                         <div className="max-w-md space-y-2">
+                            <Input 
+                                ref={lpnInputRef}
+                                id="lpn"
+                                placeholder="Insira o LPN"
+                                value={lpn}
+                                onChange={(e) => setLpn(e.target.value)}
+                                onKeyDown={handleLpnKeyDown}
+                                disabled={inbound.status === 'Recebido'}
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {lpn && inbound.status !== 'Recebido' && (
+                    <div className="space-y-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                    <Plus />
+                                    Recebimento
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                               <div className="space-y-4">
+                                    <div>
+                                        <Label htmlFor="manual-barcode">Código de Barras da Caixa (EAN)</Label>
+                                        <div className="flex flex-col sm:flex-row gap-2 mt-1">
+                                            <Input 
+                                                ref={manualBarcodeInputRef}
+                                                id="manual-barcode"
+                                                placeholder="Insira o código de barras da caixa"
+                                                value={manualBarcode}
+                                                onChange={(e) => setManualBarcode(e.target.value)}
+                                                onKeyDown={(e) => e.key === 'Enter' && handleManualAdd()}
+                                            />
+                                            <Button onClick={handleManualAdd} disabled={!foundProduct} className="w-full sm:w-auto">
+                                                <Plus className="mr-2"/>
+                                                Adicionar
+                                            </Button>
+                                        </div>
+                                    </div>
+                                    {foundProduct && inbound && (
+                                        <SKUProgressCard 
+                                            sku={foundProduct.sku}
+                                            description={foundProduct.description}
+                                            inbound={inbound}
+                                            finishedPallets={finishedPallets}
+                                            scannedBoxes={scannedBoxes}
+                                        />
+                                    )}
+                                    <div>
+                                        <Label htmlFor="found-product" className="flex items-center gap-2">
+                                            <Package />
+                                            Produto Encontrado
+                                        </Label>
+                                        <Input 
+                                            id="found-product"
+                                            readOnly 
+                                            value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
+                                            className={cn(
+                                                "mt-1", 
+                                                !foundProduct && "text-muted-foreground italic"
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                               
+                                <Card>
+                                    <CardHeader className="flex flex-row items-center justify-between pb-4">
+                                        <CardTitle className="text-lg flex items-center gap-2"><Box /> Caixas Adicionadas</CardTitle>
+                                        <div className="flex items-center gap-6 text-sm">
+                                             <div className="flex items-baseline gap-2">
+                                                <span className="text-muted-foreground">Caixas:</span>
+                                                <span className="font-bold text-xl text-primary">{scannedBoxes.length}</span>
+                                            </div>
+                                            <div className="flex items-baseline gap-2">
+                                                <span className="text-muted-foreground">Unidades:</span>
+                                                <span className="font-bold text-xl">{totalQuantity.toLocaleString()}</span>
+                                            </div>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="max-h-64 overflow-y-auto space-y-2 pr-2 border-t pt-4">
+                                        {scannedBoxes.length === 0 ? (
+                                            <p className="text-center text-sm text-muted-foreground py-4">Nenhuma caixa adicionada.</p>
+                                        ) : (
+                                            scannedBoxes.map((box, index) => (
+                                                <div key={box.id} className="flex items-center justify-between rounded-md bg-secondary/50 p-2 text-sm gap-2">
+                                                    <div className="flex items-center gap-3">
+                                                      <span className="font-bold text-muted-foreground text-base">{scannedBoxes.length - index}</span>
+                                                      <div className="flex flex-col flex-1 truncate">
+                                                        <span className="font-mono text-xs text-muted-foreground">{box.sku}</span>
+                                                        <span className="truncate font-medium">{box.description}</span>
+                                                      </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                      <span className="font-mono text-xs text-muted-foreground truncate">{box.timestamp.toLocaleTimeString()}</span>
+                                                      <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleDeleteBox(box.id)}>
+                                                          <Trash2 className="h-4 w-4 text-destructive/80 transition-colors hover:text-destructive" />
+                                                          <span className="sr-only">Remover</span>
+                                                      </Button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </CardContent>
+                            <CardFooter className="flex flex-col sm:flex-row justify-end items-center gap-2 border-t pt-6">
+                                <Button variant="secondary" onClick={handleFinishPallet} disabled={scannedBoxes.length === 0} className="w-full sm:w-auto">
+                                    <Archive className="mr-2"/>
+                                    Finalizar Pallet
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    </div>
+                )}
+               
+                {finishedPallets.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Archive /> Histórico de Pallets Finalizados ({finishedPallets.length})</CardTitle>
+                        </CardHeader>
+                        <CardContent className="overflow-x-auto">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>LPN</TableHead>
+                                        <TableHead>Caixas</TableHead>
+                                        <TableHead>SKUs (Caixas)</TableHead>
+                                        <TableHead>Início</TableHead>
+                                        <TableHead>Fim</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {finishedPallets.map((pallet, index) => (
+                                        <TableRow key={index}>
+                                            <TableCell className="font-bold">{pallet.lpn}</TableCell>
+                                            <TableCell>{pallet.boxCount}</TableCell>
+                                            <TableCell>
+                                                <div className="flex flex-col gap-2">
+                                                {Object.entries(pallet.skuSummary).map(([sku, data]) => (
+                                                    <div key={sku} className="text-xs grid grid-cols-1">
+                                                        <div>
+                                                            <span className="font-mono bg-muted p-1 rounded">{sku}</span>
+                                                            <span className="ml-2 font-bold">({data.count} cx)</span>
+                                                        </div>
+                                                        <div className="text-muted-foreground truncate">{data.description}</div>
+                                                    </div>
+                                                ))}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>{pallet.startTime.toLocaleTimeString()}</TableCell>
+                                            <TableCell>{pallet.endTime.toLocaleTimeString()}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </Table>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {finishedPallets.length > 0 && (
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Concluir Recebimento</CardTitle>
+                        </CardHeader>
+                        <CardFooter>
+                            <Button onClick={handleFinishReceiving} disabled={inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
+                                <CheckCircle className="mr-2"/>
+                                {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
+                            </Button>
+                        </CardFooter>
+                     </Card>
+                )}
+            </div>
         </div>
     );
 }

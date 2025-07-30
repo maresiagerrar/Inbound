@@ -90,12 +90,12 @@ export default function Dashboard() {
   return (
     <div className="w-full">
        <div
-        className="mb-8 rounded-lg p-6 shadow-md"
+        className="p-6 shadow-md"
         style={{
           background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
         }}
       >
-        <div className="flex justify-between items-start flex-wrap gap-4">
+        <div className="w-full max-w-7xl mx-auto flex justify-between items-start flex-wrap gap-4">
           <header className="text-left">
             <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
               Dashboard de Recebimentos
@@ -115,8 +115,8 @@ export default function Dashboard() {
         </div>
       </div>
 
-
-      <div className="grid gap-6 md:grid-cols-3 mb-8">
+    <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-10 space-y-8">
+      <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Recebimentos Pendentes</CardTitle>
@@ -233,6 +233,7 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
+    </div>
     </div>
   );
 }
