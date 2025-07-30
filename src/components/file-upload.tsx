@@ -27,7 +27,7 @@ type InboundData = {
   status: "Pendente" | "Recebendo" | "Recebido";
 };
 
-export default function InboundReceiptManager() {
+export default function FileUpload() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);

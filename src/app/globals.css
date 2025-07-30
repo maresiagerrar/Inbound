@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'PT Sans', sans-serif;
-  @apply bg-background;
-}
-
 @layer base {
   :root {
     --background: 208 100% 97%;
@@ -85,5 +80,6 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'PT Sans', sans-serif;
   }
 }

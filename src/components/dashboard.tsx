@@ -4,8 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowLeft, Clock, Inbox, PackageCheck, PlayCircle, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Clock, Inbox, PackageCheck, PlayCircle, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -88,33 +87,6 @@ export default function Dashboard() {
   }
 
   return (
-    <div>
-       <div
-        className="py-3 px-4 shadow-md"
-        style={{
-          background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
-        }}
-      >
-        <div className="w-full max-w-7xl mx-auto flex justify-between items-center flex-wrap gap-4">
-          <header className="text-left">
-            <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
-              Dashboard de Recebimentos
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Visualize o status dos seus recebimentos.
-            </p>
-          </header>
-          <div className="flex gap-2">
-            <Button asChild>
-              <Link href="/">
-                <ArrowLeft className="mr-2" />
-                Voltar para o Gerenciador
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
     <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-10 space-y-8">
       <div className="grid gap-6 md:grid-cols-3">
         <Card>
@@ -232,8 +204,6 @@ export default function Dashboard() {
           </Table>
         </CardContent>
       </Card>
-
-    </div>
     </div>
   );
 }
