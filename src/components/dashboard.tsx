@@ -81,26 +81,26 @@ export default function Dashboard() {
         case 'Recebendo':
             return { variant: 'secondary' };
         case 'Recebido':
-            return { variant: 'destructive', className: 'bg-green-600 text-white' };
+            return { variant: 'default', className: 'bg-green-600 hover:bg-green-700 text-white' };
         default:
             return { variant: 'outline' };
     }
   }
 
   return (
-    <div className="w-full">
+    <div>
        <div
-        className="p-6 shadow-md rounded-lg"
+        className="p-4 shadow-md"
         style={{
           background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
         }}
       >
         <div className="w-full max-w-7xl mx-auto flex justify-between items-start flex-wrap gap-4">
           <header className="text-left">
-            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+            <h1 className="font-headline text-3xl font-bold tracking-tight text-primary sm:text-4xl">
               Dashboard de Recebimentos
             </h1>
-            <p className="mt-3 text-lg text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Visualize o status dos seus recebimentos.
             </p>
           </header>

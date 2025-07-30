@@ -334,7 +334,33 @@ export default function BarcodeScanner() {
     }
 
     return (
-        <div className="space-y-6">
+        <div>
+            <div
+                className="p-4 shadow-md"
+                style={{
+                background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
+                }}
+            >
+             <div className="w-full max-w-4xl mx-auto">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <header className="text-left">
+                        <h1 className="font-headline text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+                            Recebimento Inbound
+                        </h1>
+                        <p className="mt-2 text-base text-muted-foreground">
+                            Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
+                        </p>
+                    </header>
+                    <Button asChild variant="outline">
+                        <Link href="/dashboard">
+                            <ArrowLeft className="mr-2" />
+                            Voltar
+                        </Link>
+                    </Button>
+                </div>
+              </div>
+            </div>
+            <div className="w-full max-w-4xl mx-auto space-y-6 p-4 sm:p-6 md:p-10">
              <AlertDialog open={!!skuMismatchError} onOpenChange={(open) => !open && setSkuMismatchError(null)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -387,33 +413,6 @@ export default function BarcodeScanner() {
                     </AlertDialogAction>
                 </AlertDialogContent>
             </AlertDialog>
-            <div
-                className="p-6 shadow-md rounded-lg"
-                style={{
-                background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
-                }}
-            >
-             <div className="w-full max-w-4xl mx-auto">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <header className="text-left">
-                        <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
-                            Recebimento Inbound
-                        </h1>
-                        <p className="mt-2 text-base sm:text-lg text-muted-foreground">
-                            Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
-                        </p>
-                    </header>
-                    <Button asChild variant="outline">
-                        <Link href="/dashboard">
-                            <ArrowLeft className="mr-2" />
-                            Voltar
-                        </Link>
-                    </Button>
-                </div>
-              </div>
-            </div>
-
-            <div className="w-full max-w-4xl mx-auto space-y-6">
                 <Card className="bg-secondary/30">
                     <CardHeader className="pb-4">
                         <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
