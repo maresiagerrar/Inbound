@@ -18,7 +18,10 @@ export default function AppHeader({ title, description, backUrl }: AppHeaderProp
         >
             <div className="w-full max-w-7xl mx-auto flex justify-between items-center flex-wrap gap-4">
                 <header className="text-left">
-                    <h1 className="font-headline text-2xl font-bold tracking-tight text-primary">
+                    <h1 
+                        className="font-headline text-2xl font-bold tracking-tight"
+                        style={{ color: '#D40511' }}
+                    >
                         {title}
                     </h1>
                     {description && (
