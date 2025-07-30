@@ -97,7 +97,7 @@ function SKUProgressCard({
                 <CardDescription className="truncate">{sku} - {description}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <Progress value={progressPercentage} className="h-2" />
+                <Progress value={progressPercentage} className="h-4" />
                 <div className="grid grid-cols-3 gap-2 text-center text-sm">
                     <div>
                         <p className="font-bold text-lg text-green-600">{totalReceivedBoxes}</p>
@@ -598,7 +598,6 @@ export default function BarcodeScanner() {
                                     ))}
                                 </TableBody>
                             </Table>
-                        </Table>
                         </CardContent>
                     </Card>
                 )}
@@ -620,3 +619,5 @@ export default function BarcodeScanner() {
         </div>
     );
 }
+
+    
