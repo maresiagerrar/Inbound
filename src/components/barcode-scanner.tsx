@@ -387,21 +387,28 @@ export default function BarcodeScanner() {
                     </AlertDialogAction>
                 </AlertDialogContent>
             </AlertDialog>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <header className="text-left">
-                    <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
-                        Recebimento Inbound
-                    </h1>
-                    <p className="mt-2 text-base sm:text-lg text-muted-foreground">
-                        Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
-                    </p>
-                </header>
-                 <Button asChild variant="outline">
-                    <Link href="/dashboard">
-                        <ArrowLeft className="mr-2" />
-                        Voltar
-                    </Link>
-                </Button>
+            <div
+                className="mb-8 rounded-lg p-6 shadow-md"
+                style={{
+                background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
+                }}
+            >
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <header className="text-left">
+                        <h1 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight text-primary md:text-5xl">
+                            Recebimento Inbound
+                        </h1>
+                        <p className="mt-2 text-base sm:text-lg text-muted-foreground">
+                            Adicione as caixas para a NF: <span className="font-bold">{inbound.nfNumber}</span>
+                        </p>
+                    </header>
+                    <Button asChild variant="outline">
+                        <Link href="/dashboard">
+                            <ArrowLeft className="mr-2" />
+                            Voltar
+                        </Link>
+                    </Button>
+                </div>
             </div>
 
             <Card className="bg-secondary/30">

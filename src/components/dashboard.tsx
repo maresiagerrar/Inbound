@@ -89,24 +89,32 @@ export default function Dashboard() {
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-start mb-8 flex-wrap gap-4">
-        <header className="text-left">
-          <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
-            Dashboard de Recebimentos
-          </h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            Visualize o status dos seus recebimentos.
-          </p>
-        </header>
-        <div className="flex gap-2">
-          <Button asChild>
-            <Link href="/">
-              <ArrowLeft className="mr-2" />
-              Voltar para o Gerenciador
-            </Link>
-          </Button>
+       <div
+        className="mb-8 rounded-lg p-6 shadow-md"
+        style={{
+          background: 'linear-gradient(90deg, #FC0 -0.13%, #FC0 29.87%, #FFDE59 72.87%, #FFF0B2 99.87%)',
+        }}
+      >
+        <div className="flex justify-between items-start flex-wrap gap-4">
+          <header className="text-left">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+              Dashboard de Recebimentos
+            </h1>
+            <p className="mt-3 text-lg text-muted-foreground">
+              Visualize o status dos seus recebimentos.
+            </p>
+          </header>
+          <div className="flex gap-2">
+            <Button asChild>
+              <Link href="/">
+                <ArrowLeft className="mr-2" />
+                Voltar para o Gerenciador
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
+
 
       <div className="grid gap-6 md:grid-cols-3 mb-8">
         <Card>
