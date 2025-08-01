@@ -105,6 +105,14 @@ export default function Dashboard() {
   const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[0].toLocaleString()).toLocaleString() : "N/A";
 
   const handleStartReceiving = (accessKey: string) => {
+    const inbound = inbounds.find(ib => ib.accessKey === accessKey);
+    if (inbound && inbound.status === 'Recebido') {
+      const updatedInbounds = inbounds.map(ib => 
+        ib.accessKey === accessKey ? { ...ib, status: 'Recebendo' } : ib
+      );
+      localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
+      setInbounds(updatedInbounds);
+    }
     router.push(`/scan?accessKey=${accessKey}`);
   };
 
@@ -242,6 +250,7 @@ export default function Dashboard() {
                  const StatusIcon = statusStyles.icon || SlidersHorizontal;
                  const { received, expected, progress } = getReceptionProgress(inbound.accessKey);
                  const hasPendingItemsWhenReceived = inbound.status === 'Recebido' && received < expected;
+                 const canContinueReceiving = inbound.status !== 'Recebido' || hasPendingItemsWhenReceived;
                 return (
                 <Card key={index} className={cn("flex flex-col", hasPendingItemsWhenReceived ? "border-destructive bg-red-50" : statusStyles.card)}>
                     <CardHeader className="pb-4">
@@ -252,12 +261,21 @@ export default function Dashboard() {
                             </div>
                            <div className="flex items-center gap-2">
                                 {hasPendingItemsWhenReceived && (
-                                    <AlertTriangle className="h-5 w-5 text-destructive" />
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger>
+                                                <AlertTriangle className="h-5 w-5 text-destructive" />
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>Este recebimento foi finalizado com itens pendentes.</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
                                 )}
                                 <Badge variant={statusStyles.badge} className={cn(
                                     inbound.status === "Pendente" && "bg-slate-500 text-white hover:bg-slate-600",
                                     inbound.status === "Recebendo" && "bg-amber-500 text-white hover:bg-amber-600",
-                                    inbound.status === "Recebido" && 'bg-green-600 hover:bg-green-700 text-white',
+                                    inbound.status === "Recebido" && !hasPendingItemsWhenReceived && 'bg-green-600 hover:bg-green-700 text-white',
                                     hasPendingItemsWhenReceived && "bg-destructive hover:bg-destructive/90"
                                 )}>{inbound.status}</Badge>
                             </div>
@@ -332,7 +350,7 @@ export default function Dashboard() {
                             Detalhes
                         </Button>
 
-                        {inbound.status !== 'Recebido' && (
+                        {canContinueReceiving && (
                            <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
                               <PlayCircle className="mr-2 h-4 w-4" />
                               {inbound.status === 'Pendente' ? 'Iniciar' : 'Continuar'}
@@ -354,7 +372,7 @@ export default function Dashboard() {
             )}
         </div>
       </div>
-      <Dialog open={!!selectedInbound} onOpenChange={(isOpen) => !isOpen && setSelectedInbound(null)}>
+       <Dialog open={!!selectedInbound} onOpenChange={(isOpen) => !isOpen && setSelectedInbound(null)}>
         {selectedInbound && (
             <DialogContent className="max-w-4xl">
                 <DialogHeader>

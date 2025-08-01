@@ -127,6 +127,7 @@ export default function BarcodeScanner() {
     const [lpn, setLpn] = useState<string>('');
     const [foundProduct, setFoundProduct] = useState<{description: string, sku: string} | null>(null);
     const [finishedPallets, setFinishedPallets] = useState<FinishedPallet[]>([]);
+    const [initialPalletCount, setInitialPalletCount] = useState(0);
     const [palletStartTime, setPalletStartTime] = useState<Date | null>(null);
     const [skuMismatchError, setSkuMismatchError] = useState<string | null>(null);
     const [quantityExceededError, setQuantityExceededError] = useState<string | null>(null);
@@ -156,11 +157,10 @@ export default function BarcodeScanner() {
                     setInbound(prev => prev ? {...prev, status: "Recebendo"} : null);
                 }
             }
-             // Load finished pallets for this reception
             const savedReceptions = JSON.parse(localStorage.getItem("receptions") || "{}");
-            if (savedReceptions[accessKey]) {
-                setFinishedPallets(savedReceptions[accessKey]);
-            }
+            const currentReception = savedReceptions[accessKey] || [];
+            setFinishedPallets(currentReception);
+            setInitialPalletCount(currentReception.length);
         }
         checkerNameInputRef.current?.focus();
     }, [accessKey]);
@@ -200,6 +200,7 @@ export default function BarcodeScanner() {
 
     
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
+    const hasNewPallets = finishedPallets.length > initialPalletCount;
 
     const handleManualAdd = () => {
         if (!manualBarcode.trim() || !foundProduct) {
@@ -689,7 +690,7 @@ export default function BarcodeScanner() {
                     </Card>
                 )}
 
-                {finishedPallets.length > 0 && (
+                {(hasNewPallets || isBlindReceipt) && (
                      <Card>
                         <CardHeader>
                             <CardTitle>Concluir Recebimento</CardTitle>
@@ -706,5 +707,3 @@ export default function BarcodeScanner() {
         </div>
     );
 }
-
-    
