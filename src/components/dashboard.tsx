@@ -243,9 +243,9 @@ export default function Dashboard() {
                  const { received, expected, progress } = getReceptionProgress(inbound.accessKey);
                  const hasPendingItemsWhenReceived = inbound.status === 'Recebido' && received < expected;
                 return (
-                <Card key={index} className={cn("flex flex-col", statusStyles.card, hasPendingItemsWhenReceived && "border-destructive")}>
+                <Card key={index} className={cn("flex flex-col", hasPendingItemsWhenReceived ? "border-destructive bg-red-50" : statusStyles.card)}>
                     <CardHeader className="pb-4">
-                        <CardTitle className={cn("flex items-center justify-between text-lg", statusStyles.text)}>
+                        <CardTitle className={cn("flex items-center justify-between text-lg", hasPendingItemsWhenReceived ? "text-destructive" : statusStyles.text)}>
                             <div className="flex items-center gap-2">
                                 <StatusIcon className="h-5 w-5"/>
                                 <span>NF {inbound.nfNumber}</span>
@@ -255,6 +255,8 @@ export default function Dashboard() {
                                     <AlertTriangle className="h-5 w-5 text-destructive" />
                                 )}
                                 <Badge variant={statusStyles.badge} className={cn(
+                                    inbound.status === "Pendente" && "bg-slate-500 text-white hover:bg-slate-600",
+                                    inbound.status === "Recebendo" && "bg-amber-500 text-white hover:bg-amber-600",
                                     inbound.status === "Recebido" && 'bg-green-600 hover:bg-green-700 text-white',
                                     hasPendingItemsWhenReceived && "bg-destructive hover:bg-destructive/90"
                                 )}>{inbound.status}</Badge>
