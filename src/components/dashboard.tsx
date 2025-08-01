@@ -135,12 +135,6 @@ export default function Dashboard() {
               Novo Recebimento
             </Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link href="/scan">
-              Recebimento Avulso
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
       </div>
       
       <Card>
