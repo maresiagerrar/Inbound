@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2, Hash, KeyRound, Truck, SlidersHorizontal, Calendar, Package } from "lucide-react";
+import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2, Hash, KeyRound, Truck, SlidersHorizontal, Calendar, Package, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -17,10 +17,21 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Progress } from "./ui/progress";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 
 
 type Receipt = {
@@ -54,11 +65,21 @@ type FinishedPallet = {
     skuSummary: SkuSummary;
 };
 
+type ItemProgress = {
+    sku: string;
+    description: string;
+    expected: number;
+    received: number;
+    pending: number;
+};
+
 const UNITS_PER_BOX = 10000;
 
 export default function Dashboard() {
   const [inbounds, setInbounds] = useState<InboundData[]>([]);
   const [receptionData, setReceptionData] = useState<{[key: string]: FinishedPallet[]}>({});
+  const [selectedInbound, setSelectedInbound] = useState<InboundData | null>(null);
+  const [itemProgress, setItemProgress] = useState<ItemProgress[]>([]);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -123,12 +144,41 @@ export default function Dashboard() {
       const expected = inbound.receipts.reduce((sum, item) => sum + parseInt(item.quantity, 10), 0);
       const finishedPallets = receptionData[accessKey] || [];
       const received = finishedPallets.reduce((sum, pallet) => {
-          return sum + (pallet.boxCount * UNITS_PER_BOX);
+          return sum + Object.values(pallet.skuSummary).reduce((skuSum, skuData) => skuSum + (skuData.count * UNITS_PER_BOX), 0);
       }, 0);
 
       const progress = expected > 0 ? (received / expected) * 100 : 0;
       
       return { received, expected, progress };
+  };
+
+   const handleShowDetails = (inbound: InboundData) => {
+    setSelectedInbound(inbound);
+    const finishedPallets = receptionData[inbound.accessKey] || [];
+
+    const receivedQuantities = finishedPallets.reduce((acc, pallet) => {
+      Object.entries(pallet.skuSummary).forEach(([sku, skuData]) => {
+        if (!acc[sku]) {
+          acc[sku] = 0;
+        }
+        acc[sku] += skuData.count * UNITS_PER_BOX;
+      });
+      return acc;
+    }, {} as { [sku: string]: number });
+
+    const progressDetails: ItemProgress[] = inbound.receipts.map(item => {
+      const expected = parseInt(item.quantity, 10);
+      const received = receivedQuantities[item.sku] || 0;
+      const pending = Math.max(0, expected - received);
+      return {
+        sku: item.sku,
+        description: item.description,
+        expected,
+        received,
+        pending,
+      };
+    });
+    setItemProgress(progressDetails);
   };
 
   return (
@@ -268,6 +318,14 @@ export default function Dashboard() {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
+                         <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" size="sm" onClick={() => handleShowDetails(inbound)}>
+                                    <FileText className="mr-2 h-4 w-4"/>
+                                    Detalhes
+                                </Button>
+                            </DialogTrigger>
+                        </Dialog>
 
                         {inbound.status !== 'Recebido' && (
                            <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
@@ -291,6 +349,47 @@ export default function Dashboard() {
             )}
         </div>
       </div>
+      {selectedInbound && (
+        <DialogContent className="max-w-4xl">
+            <DialogHeader>
+            <DialogTitle>Detalhes do Recebimento - NF {selectedInbound.nfNumber}</DialogTitle>
+            <DialogDescription>
+                Acompanhe o progresso de cada item individualmente.
+            </DialogDescription>
+            </DialogHeader>
+            <div className="max-h-[60vh] overflow-y-auto">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>SKU</TableHead>
+                            <TableHead>Descrição</TableHead>
+                            <TableHead className="text-right">Esperado</TableHead>
+                            <TableHead className="text-right">Recebido</TableHead>
+                            <TableHead className="text-right text-destructive">Pendente</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {itemProgress.map(item => (
+                        <TableRow key={item.sku}>
+                            <TableCell className="font-mono">{item.sku}</TableCell>
+                            <TableCell className="font-medium">{item.description}</TableCell>
+                            <TableCell className="text-right">{item.expected.toLocaleString()}</TableCell>
+                            <TableCell className="text-right text-green-600 font-bold">{item.received.toLocaleString()}</TableCell>
+                            <TableCell className={cn("text-right font-bold", item.pending > 0 ? "text-destructive" : "text-muted-foreground")}>
+                                {item.pending.toLocaleString()}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                    </TableBody>
+                </Table>
+            </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="outline">Fechar</Button>
+                </DialogClose>
+            </DialogFooter>
+        </DialogContent>
+      )}
     </div>
   );
 }
