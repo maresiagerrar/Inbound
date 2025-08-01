@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2, Hash, KeyRound, Truck, SlidersHorizontal, Calendar, Package, FileText } from "lucide-react";
+import { AlertTriangle, ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2, Hash, KeyRound, Truck, SlidersHorizontal, Calendar, Package, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -102,7 +102,7 @@ export default function Dashboard() {
 
   const pendingInboundsCount = inbounds.filter(inbound => inbound.status === "Pendente").length;
 
-  const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[0].savedAt).toLocaleString() : "N/A";
+  const lastAllocationTime = inbounds.length > 0 ? new Date(inbounds[0].toLocaleString()).toLocaleString() : "N/A";
 
   const handleStartReceiving = (accessKey: string) => {
     router.push(`/scan?accessKey=${accessKey}`);
@@ -241,17 +241,24 @@ export default function Dashboard() {
                  const statusStyles = getStatusStyles(inbound.status);
                  const StatusIcon = statusStyles.icon || SlidersHorizontal;
                  const { received, expected, progress } = getReceptionProgress(inbound.accessKey);
+                 const hasPendingItemsWhenReceived = inbound.status === 'Recebido' && received < expected;
                 return (
-                <Card key={index} className={cn("flex flex-col", statusStyles.card)}>
+                <Card key={index} className={cn("flex flex-col", statusStyles.card, hasPendingItemsWhenReceived && "border-destructive")}>
                     <CardHeader className="pb-4">
                         <CardTitle className={cn("flex items-center justify-between text-lg", statusStyles.text)}>
                             <div className="flex items-center gap-2">
                                 <StatusIcon className="h-5 w-5"/>
                                 <span>NF {inbound.nfNumber}</span>
                             </div>
-                            <Badge variant={statusStyles.badge} className={cn(
-                                inbound.status === "Recebido" && 'bg-green-600 hover:bg-green-700 text-white'
-                            )}>{inbound.status}</Badge>
+                           <div className="flex items-center gap-2">
+                                {hasPendingItemsWhenReceived && (
+                                    <AlertTriangle className="h-5 w-5 text-destructive" />
+                                )}
+                                <Badge variant={statusStyles.badge} className={cn(
+                                    inbound.status === "Recebido" && 'bg-green-600 hover:bg-green-700 text-white',
+                                    hasPendingItemsWhenReceived && "bg-destructive hover:bg-destructive/90"
+                                )}>{inbound.status}</Badge>
+                            </div>
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="flex-grow space-y-3 text-sm">
