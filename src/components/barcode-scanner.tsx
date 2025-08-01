@@ -21,6 +21,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from './ui/alert-dialog';
+import AppHeader from './app-header';
 
 type Receipt = {
   id: number;
@@ -138,6 +139,8 @@ export default function BarcodeScanner() {
     const checkerReInputRef = useRef<HTMLInputElement>(null);
     const lpnInputRef = useRef<HTMLInputElement>(null);
     const manualBarcodeInputRef = useRef<HTMLInputElement>(null);
+    const isBlindReceipt = !accessKey;
+
 
     useEffect(() => {
         if (accessKey) {
@@ -152,39 +155,53 @@ export default function BarcodeScanner() {
                     localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
                     setInbound(prev => prev ? {...prev, status: "Recebendo"} : null);
                 }
-                checkerNameInputRef.current?.focus();
             }
         }
+        checkerNameInputRef.current?.focus();
     }, [accessKey]);
 
     useEffect(() => {
-      if (manualBarcode.trim() && inbound?.receipts) {
-          const barcodeValue = manualBarcode.trim();
-          if (barcodeValue.startsWith("240")) {
-              const skuToSearch = barcodeValue.substring(3);
-              const found = inbound.receipts.find(r => r.sku === skuToSearch);
-              if (found) {
-                  setFoundProduct({description: found.description, sku: found.sku});
-              } else {
-                  setFoundProduct(null);
-              }
-          } else {
+        const barcodeValue = manualBarcode.trim();
+        if (!barcodeValue) {
             setFoundProduct(null);
-          }
-      } else {
-          setFoundProduct(null);
-      }
-    }, [manualBarcode, inbound]);
+            return;
+        }
+
+        if (isBlindReceipt) {
+            if (barcodeValue.startsWith("240")) {
+                 setFoundProduct({
+                    sku: barcodeValue.substring(3),
+                    description: "Produto Avulso"
+                });
+            } else {
+                 setFoundProduct(null);
+            }
+        } else if (inbound?.receipts) {
+            if (barcodeValue.startsWith("240")) {
+                const skuToSearch = barcodeValue.substring(3);
+                const found = inbound.receipts.find(r => r.sku === skuToSearch);
+                if (found) {
+                    setFoundProduct({description: found.description, sku: found.sku});
+                } else {
+                    setFoundProduct(null);
+                }
+            } else {
+              setFoundProduct(null);
+            }
+        } else {
+            setFoundProduct(null);
+        }
+    }, [manualBarcode, inbound, isBlindReceipt]);
 
     
     const totalQuantity = scannedBoxes.length * UNITS_PER_BOX;
 
     const handleManualAdd = () => {
-        if (!manualBarcode.trim() || !foundProduct || !inbound) {
+        if (!manualBarcode.trim() || !foundProduct) {
             toast({
                 variant: 'destructive',
                 title: 'Produto não encontrado',
-                description: 'O código de barras inserido não corresponde a nenhum produto na NF.',
+                description: 'O código de barras inserido é inválido ou não foi encontrado.',
             });
             return;
         }
@@ -199,20 +216,22 @@ export default function BarcodeScanner() {
             return;
         }
 
-        const nfItem = inbound.receipts.find(r => r.sku === foundProduct.sku);
-        const expectedQuantity = nfItem ? parseInt(nfItem.quantity, 10) : 0;
+        if (inbound) {
+            const nfItem = inbound.receipts.find(r => r.sku === foundProduct.sku);
+            const expectedQuantity = nfItem ? parseInt(nfItem.quantity, 10) : 0;
 
-        const receivedInPallets = finishedPallets.reduce((total, pallet) => {
-            const skuData = pallet.skuSummary[foundProduct.sku];
-            return total + (skuData ? skuData.count : 0);
-        }, 0);
-        
-        const receivedInCurrentBox = scannedBoxes.filter(b => b.sku === foundProduct.sku).length;
-        const totalReceivedBoxes = receivedInPallets + receivedInCurrentBox;
-        
-        if ((totalReceivedBoxes + 1) * UNITS_PER_BOX > expectedQuantity) {
-            setQuantityExceededError(`O recebimento para o SKU ${foundProduct.sku} excederá a quantidade da NF (${expectedQuantity.toLocaleString()} un).`);
-            return;
+            const receivedInPallets = finishedPallets.reduce((total, pallet) => {
+                const skuData = pallet.skuSummary[foundProduct.sku];
+                return total + (skuData ? skuData.count : 0);
+            }, 0);
+            
+            const receivedInCurrentBox = scannedBoxes.filter(b => b.sku === foundProduct.sku).length;
+            const totalReceivedBoxes = receivedInPallets + receivedInCurrentBox;
+            
+            if ((totalReceivedBoxes + 1) * UNITS_PER_BOX > expectedQuantity) {
+                setQuantityExceededError(`O recebimento para o SKU ${foundProduct.sku} excederá a quantidade da NF (${expectedQuantity.toLocaleString()} un).`);
+                return;
+            }
         }
 
         if (scannedBoxes.length === 0) {
@@ -297,7 +316,7 @@ export default function BarcodeScanner() {
 
 
     const handleFinishReceiving = () => {
-        if(accessKey) {
+        if(inbound && accessKey) {
             const savedInbounds: InboundData[] = JSON.parse(localStorage.getItem("inbounds") || "[]");
             const updatedInbounds = savedInbounds.map(ib => 
                 ib.accessKey === accessKey ? { ...ib, status: "Recebido" } : ib
@@ -332,13 +351,13 @@ export default function BarcodeScanner() {
         }
     };
 
-    if (!accessKey || !inbound) {
+    if (accessKey && !inbound) {
         return (
-             <div className="text-center py-10">
+            <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 md:p-10 text-center">
                 <Alert variant="destructive">
-                    <AlertTitle>Nenhuma NF Selecionada</AlertTitle>
+                    <AlertTitle>Nota Fiscal não encontrada</AlertTitle>
                     <AlertDescription>
-                        Por favor, volte ao dashboard e selecione uma NF para iniciar o recebimento.
+                        A chave de acesso fornecida não corresponde a nenhum recebimento salvo.
                     </AlertDescription>
                 </Alert>
                 <Button asChild variant="outline" className="mt-4">
@@ -355,6 +374,10 @@ export default function BarcodeScanner() {
 
     return (
         <div>
+            <AppHeader 
+                title={isBlindReceipt ? "Recebimento Avulso" : "Recebimento Inbound"}
+                backUrl="/dashboard"
+            />
             <div className="w-full max-w-4xl mx-auto space-y-6 p-4 sm:p-6 md:p-10">
              <AlertDialog open={!!skuMismatchError} onOpenChange={(open) => !open && setSkuMismatchError(null)}>
                 <AlertDialogContent>
@@ -408,21 +431,25 @@ export default function BarcodeScanner() {
                     </AlertDialogAction>
                 </AlertDialogContent>
             </AlertDialog>
-                <Card className="bg-secondary/30">
-                    <CardHeader className="pb-4">
-                        <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                        <div className="flex items-center gap-2">
-                            <Hash className="text-muted-foreground h-4 w-4" />
-                            <strong>NF:</strong><span>{inbound.nfNumber}</span>
-                        </div>
-                         <div className="flex items-center gap-2">
-                            <Truck className="text-muted-foreground h-4 w-4" />
-                            <strong>Placa:</strong><span>{inbound.vehiclePlate || 'N/A'}</span>
-                        </div>
-                    </CardContent>
-                </Card>
+
+                {inbound && (
+                    <Card className="bg-secondary/30">
+                        <CardHeader className="pb-4">
+                            <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
+                        </CardHeader>
+                        <CardContent className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                            <div className="flex items-center gap-2">
+                                <Hash className="text-muted-foreground h-4 w-4" />
+                                <strong>NF:</strong><span>{inbound.nfNumber}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Truck className="text-muted-foreground h-4 w-4" />
+                                <strong>Placa:</strong><span>{inbound.vehiclePlate || 'N/A'}</span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
+
 
                  <Card>
                      <CardHeader>
@@ -444,7 +471,7 @@ export default function BarcodeScanner() {
                                 value={checkerName}
                                 onChange={(e) => setCheckerName(e.target.value)}
                                 onKeyDown={handleCheckerNameKeyDown}
-                                disabled={inbound.status === 'Recebido'}
+                                disabled={inbound?.status === 'Recebido'}
                             />
                         </div>
                         <div className="space-y-2">
@@ -459,7 +486,7 @@ export default function BarcodeScanner() {
                                 value={checkerRe}
                                 onChange={(e) => setCheckerRe(e.target.value)}
                                 onKeyDown={handleCheckerReKeyDown}
-                                disabled={inbound.status === 'Recebido'}
+                                disabled={inbound?.status === 'Recebido'}
                             />
                         </div>
                     </CardContent>
@@ -483,13 +510,13 @@ export default function BarcodeScanner() {
                                         value={lpn}
                                         onChange={(e) => setLpn(e.target.value)}
                                         onKeyDown={handleLpnKeyDown}
-                                        disabled={inbound.status === 'Recebido'}
+                                        disabled={inbound?.status === 'Recebido'}
                                     />
                                 </div>
                             </CardContent>
                         </Card>
 
-                        {lpn && inbound.status !== 'Recebido' && (
+                        {lpn && inbound?.status !== 'Recebido' && (
                             <div className="space-y-6">
                                 <Card>
                                     <CardHeader>
@@ -526,21 +553,23 @@ export default function BarcodeScanner() {
                                                     scannedBoxes={scannedBoxes}
                                                 />
                                             )}
-                                            <div>
-                                                <Label htmlFor="found-product" className="flex items-center gap-2">
-                                                    <Package />
-                                                    Produto Encontrado
-                                                </Label>
-                                                <Input 
-                                                    id="found-product"
-                                                    readOnly 
-                                                    value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
-                                                    className={cn(
-                                                        "mt-1", 
-                                                        !foundProduct && "text-muted-foreground italic"
-                                                    )}
-                                                />
-                                            </div>
+                                            {!isBlindReceipt && (
+                                                <div>
+                                                    <Label htmlFor="found-product" className="flex items-center gap-2">
+                                                        <Package />
+                                                        Produto Encontrado
+                                                    </Label>
+                                                    <Input 
+                                                        id="found-product"
+                                                        readOnly 
+                                                        value={foundProduct?.description || 'Digite um EAN válido para encontrar o produto.'}
+                                                        className={cn(
+                                                            "mt-1", 
+                                                            !foundProduct && "text-muted-foreground italic"
+                                                        )}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
                                     
                                         <Card>
@@ -647,9 +676,9 @@ export default function BarcodeScanner() {
                             <CardTitle>Concluir Recebimento</CardTitle>
                         </CardHeader>
                         <CardFooter>
-                            <Button onClick={handleFinishReceiving} disabled={inbound.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
+                            <Button onClick={handleFinishReceiving} disabled={inbound?.status === 'Recebido'} className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto">
                                 <CheckCircle className="mr-2"/>
-                                {inbound.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
+                                {inbound?.status === 'Recebido' ? 'Concluído' : 'Finalizar Recebimento'}
                             </Button>
                         </CardFooter>
                      </Card>
@@ -658,5 +687,3 @@ export default function BarcodeScanner() {
         </div>
     );
 }
-
-    

@@ -6,10 +6,6 @@ export default function ScanPage() {
   return (
     <main className="w-full">
       <Suspense fallback={<div>Loading...</div>}>
-        <AppHeader 
-          title="Recebimento Inbound"
-          backUrl="/dashboard"
-        />
         <BarcodeScanner />
       </Suspense>
     </main>

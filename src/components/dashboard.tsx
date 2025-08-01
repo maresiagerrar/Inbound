@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Clock, Inbox, PackageCheck, PlayCircle, Trash2 } from "lucide-react";
+import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 
 type Receipt = {
@@ -125,6 +126,15 @@ export default function Dashboard() {
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="flex justify-end">
+          <Button asChild>
+            <Link href="/scan">
+              Recebimento Avulso
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
       </div>
       
       <Card>

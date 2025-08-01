@@ -250,12 +250,12 @@ export default function FileUpload() {
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2 text-primary">
             <FileText className="h-6 w-6" />
-            Dados do Recebimento
+            Upload de XML da Nota Fiscal
         </CardTitle>
         <CardDescription>
           {receipts.length > 0
             ? `Revise e edite os dados extraídos de "${fileName}". Clique em salvar quando terminar.`
-            : "Faça o upload de um arquivo XML para ver os dados do recebimento aqui."}
+            : "Selecione um arquivo XML para extrair os dados do recebimento."}
         </CardDescription>
       </CardHeader>
       <CardContent>
