@@ -156,6 +156,11 @@ export default function BarcodeScanner() {
                     setInbound(prev => prev ? {...prev, status: "Recebendo"} : null);
                 }
             }
+             // Load finished pallets for this reception
+            const savedReceptions = JSON.parse(localStorage.getItem("receptions") || "{}");
+            if (savedReceptions[accessKey]) {
+                setFinishedPallets(savedReceptions[accessKey]);
+            }
         }
         checkerNameInputRef.current?.focus();
     }, [accessKey]);
@@ -299,7 +304,14 @@ export default function BarcodeScanner() {
             skuSummary,
         };
 
-        setFinishedPallets(prev => [newFinishedPallet, ...prev]);
+        const updatedPallets = [newFinishedPallet, ...finishedPallets];
+        setFinishedPallets(updatedPallets);
+
+        if (accessKey) {
+            const savedReceptions = JSON.parse(localStorage.getItem("receptions") || "{}");
+            savedReceptions[accessKey] = updatedPallets;
+            localStorage.setItem("receptions", JSON.stringify(savedReceptions));
+        }
 
         toast({
             title: 'Pallet Finalizado!',
@@ -660,8 +672,8 @@ export default function BarcodeScanner() {
                                                 ))}
                                                 </div>
                                             </TableCell>
-                                            <TableCell>{pallet.startTime.toLocaleTimeString()}</TableCell>
-                                            <TableCell>{pallet.endTime.toLocaleTimeString()}</TableCell>
+                                            <TableCell>{new Date(pallet.startTime).toLocaleTimeString()}</TableCell>
+                                            <TableCell>{new Date(pallet.endTime).toLocaleTimeString()}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -687,3 +699,5 @@ export default function BarcodeScanner() {
         </div>
     );
 }
+
+    

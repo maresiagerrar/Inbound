@@ -20,6 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Progress } from "./ui/progress";
 
 
 type Receipt = {
@@ -38,8 +39,26 @@ type InboundData = {
   status: "Pendente" | "Recebendo" | "Recebido";
 };
 
+type SkuSummary = {
+    [sku: string]: {
+        count: number;
+        description: string;
+    };
+};
+
+type FinishedPallet = {
+    lpn: string;
+    startTime: Date;
+    endTime: Date;
+    boxCount: number;
+    skuSummary: SkuSummary;
+};
+
+const UNITS_PER_BOX = 10000;
+
 export default function Dashboard() {
   const [inbounds, setInbounds] = useState<InboundData[]>([]);
+  const [receptionData, setReceptionData] = useState<{[key: string]: FinishedPallet[]}>({});
   const router = useRouter();
   const { toast } = useToast();
 
@@ -47,6 +66,10 @@ export default function Dashboard() {
     const savedInbounds = localStorage.getItem("inbounds");
     if (savedInbounds) {
       setInbounds(JSON.parse(savedInbounds).sort((a: InboundData, b: InboundData) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime()));
+    }
+    const savedReceptions = localStorage.getItem("receptions");
+    if (savedReceptions) {
+        setReceptionData(JSON.parse(savedReceptions));
     }
   }, []);
 
@@ -68,6 +91,12 @@ export default function Dashboard() {
     const updatedInbounds = inbounds.filter(inbound => inbound.accessKey !== accessKey);
     localStorage.setItem("inbounds", JSON.stringify(updatedInbounds));
     setInbounds(updatedInbounds);
+
+    const updatedReceptions = { ...receptionData };
+    delete updatedReceptions[accessKey];
+    localStorage.setItem("receptions", JSON.stringify(updatedReceptions));
+    setReceptionData(updatedReceptions);
+
     toast({
       title: "Recebimento Excluído",
       description: "O recebimento foi removido com sucesso.",
@@ -86,6 +115,21 @@ export default function Dashboard() {
             return { badge: 'outline', card: 'bg-card', text: 'text-card-foreground' };
     }
   }
+
+  const getReceptionProgress = (accessKey: string) => {
+      const inbound = inbounds.find(ib => ib.accessKey === accessKey);
+      if (!inbound) return { received: 0, expected: 0, progress: 0 };
+      
+      const expected = inbound.receipts.reduce((sum, item) => sum + parseInt(item.quantity, 10), 0);
+      const finishedPallets = receptionData[accessKey] || [];
+      const received = finishedPallets.reduce((sum, pallet) => {
+          return sum + (pallet.boxCount * UNITS_PER_BOX);
+      }, 0);
+
+      const progress = expected > 0 ? (received / expected) * 100 : 0;
+      
+      return { received, expected, progress };
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-10 space-y-8">
@@ -146,6 +190,7 @@ export default function Dashboard() {
             {inbounds.map((inbound, index) => {
                  const statusStyles = getStatusStyles(inbound.status);
                  const StatusIcon = statusStyles.icon || SlidersHorizontal;
+                 const { received, expected, progress } = getReceptionProgress(inbound.accessKey);
                 return (
                 <Card key={index} className={cn("flex flex-col", statusStyles.card)}>
                     <CardHeader className="pb-4">
@@ -160,7 +205,15 @@ export default function Dashboard() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="flex-grow space-y-3 text-sm">
-                        <div className="flex items-start gap-3">
+                        <div className="space-y-3">
+                            <Progress value={progress} className="h-2" />
+                            <div className="flex justify-between text-xs text-muted-foreground">
+                                <span>{`Recebido: ${received.toLocaleString()}`}</span>
+                                <span>{`Total NF: ${expected.toLocaleString()}`}</span>
+                            </div>
+                        </div>
+
+                        <div className="flex items-start gap-3 pt-2">
                             <KeyRound className="h-4 w-4 mt-0.5 text-muted-foreground"/>
                             <div>
                                 <p className="text-muted-foreground text-xs">Chave de Acesso</p>
@@ -241,3 +294,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    
