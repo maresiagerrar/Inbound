@@ -6,7 +6,6 @@ export default function DashboardPage() {
     <main className="w-full">
       <AppHeader
         title="Dashboard de Recebimentos"
-        description="Visualize o status dos seus recebimentos."
       />
       <Dashboard />
     </main>
