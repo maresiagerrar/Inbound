@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archive, User, Fingerprint } from 'lucide-react';
+import { ArrowLeft, Box, CheckCircle, Hash, Package, Plus, Trash2, Truck, Archive, User, Fingerprint, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
@@ -445,18 +445,25 @@ export default function BarcodeScanner() {
             </AlertDialog>
 
                 {inbound && (
-                    <Card className="bg-secondary/30">
-                        <CardHeader className="pb-4">
-                            <CardTitle className="text-lg">Detalhes da Nota Fiscal</CardTitle>
+                    <Card className="bg-secondary/50">
+                       <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-4">
+                            <FileText className="h-6 w-6 text-muted-foreground" />
+                            <CardTitle className="text-base font-medium">Detalhes da Nota Fiscal</CardTitle>
                         </CardHeader>
-                        <CardContent className="grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                            <div className="flex items-center gap-2">
-                                <Hash className="text-muted-foreground h-4 w-4" />
-                                <strong>NF:</strong><span>{inbound.nfNumber}</span>
+                        <CardContent className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm pl-8">
+                             <div className="flex items-center gap-3">
+                                <Hash className="text-muted-foreground h-4 w-4 shrink-0" />
+                                <div className="flex flex-col">
+                                    <span className="text-xs text-muted-foreground">Número da NF</span>
+                                    <span className="font-semibold">{inbound.nfNumber}</span>
+                                </div>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <Truck className="text-muted-foreground h-4 w-4" />
-                                <strong>Placa:</strong><span>{inbound.vehiclePlate || 'N/A'}</span>
+                            <div className="flex items-center gap-3">
+                                <Truck className="text-muted-foreground h-4 w-4 shrink-0" />
+                                <div className="flex flex-col">
+                                    <span className="text-xs text-muted-foreground">Placa do Veículo</span>
+                                    <span className="font-semibold">{inbound.vehiclePlate || 'N/A'}</span>
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
