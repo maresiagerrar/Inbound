@@ -223,7 +223,7 @@ export default function Dashboard() {
       </div>
 
       <div className="flex justify-end gap-2">
-          <Button asChild>
+          <Button asChild style={{ backgroundColor: '#D40511' }}>
             <Link href="/new-receipt">
               <PlusCircle className="mr-2 h-4 w-4" />
               Novo Recebimento
