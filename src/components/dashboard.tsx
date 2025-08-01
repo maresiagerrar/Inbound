@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, Trash2 } from "lucide-react";
+import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -128,8 +128,14 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
           <Button asChild>
+            <Link href="/new-receipt">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Novo Recebimento
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href="/scan">
               Recebimento Avulso
               <ArrowRight className="ml-2 h-4 w-4" />
