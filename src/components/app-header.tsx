@@ -55,14 +55,12 @@ export default function AppHeader({ title, description, backUrl }: AppHeaderProp
                     )}
                 </header>
                 {backUrl && (
-                    <div className="flex gap-2">
-                        <Button asChild variant="outline">
-                            <Link href={backUrl}>
-                                <ArrowLeft className="mr-2" />
-                                Voltar
-                            </Link>
-                        </Button>
-                    </div>
+                    <Button asChild variant="outline">
+                        <Link href={backUrl}>
+                            <ArrowLeft className="mr-2" />
+                            Voltar
+                        </Link>
+                    </Button>
                 )}
             </div>
         </div>
