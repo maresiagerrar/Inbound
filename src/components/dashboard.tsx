@@ -32,6 +32,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Progress } from "./ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 
 
 type Receipt = {
