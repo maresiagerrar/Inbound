@@ -337,7 +337,7 @@ export default function Dashboard() {
                     <Card className="flex flex-col items-center justify-center h-64 border-dashed">
                         <CardContent className="text-center text-muted-foreground">
                             <Inbox className="h-12 w-12 mx-auto mb-4" />
-                            <h3 className="text-lg font-semibold">Nenhum recebimento salvo ainda.</h3>
+                            <h3 className="text-lg font-semibold">Nenhum recebimento</h3>
                             <p className="text-sm">Clique em "Novo Recebimento" para começar.</p>
                         </CardContent>
                     </Card>
