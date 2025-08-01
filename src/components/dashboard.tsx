@@ -153,7 +153,6 @@ export default function Dashboard() {
   };
 
    const handleShowDetails = (inbound: InboundData) => {
-    setSelectedInbound(inbound);
     const finishedPallets = receptionData[inbound.accessKey] || [];
 
     const receivedQuantities = finishedPallets.reduce((acc, pallet) => {
@@ -179,6 +178,7 @@ export default function Dashboard() {
       };
     });
     setItemProgress(progressDetails);
+    setSelectedInbound(inbound);
   };
 
   return (
@@ -318,14 +318,10 @@ export default function Dashboard() {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                         <Dialog>
-                            <DialogTrigger asChild>
-                                <Button variant="outline" size="sm" onClick={() => handleShowDetails(inbound)}>
-                                    <FileText className="mr-2 h-4 w-4"/>
-                                    Detalhes
-                                </Button>
-                            </DialogTrigger>
-                        </Dialog>
+                         <Button variant="outline" size="sm" onClick={() => handleShowDetails(inbound)}>
+                            <FileText className="mr-2 h-4 w-4"/>
+                            Detalhes
+                        </Button>
 
                         {inbound.status !== 'Recebido' && (
                            <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
@@ -349,47 +345,49 @@ export default function Dashboard() {
             )}
         </div>
       </div>
-      {selectedInbound && (
-        <DialogContent className="max-w-4xl">
-            <DialogHeader>
-            <DialogTitle>Detalhes do Recebimento - NF {selectedInbound.nfNumber}</DialogTitle>
-            <DialogDescription>
-                Acompanhe o progresso de cada item individualmente.
-            </DialogDescription>
-            </DialogHeader>
-            <div className="max-h-[60vh] overflow-y-auto">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>SKU</TableHead>
-                            <TableHead>Descrição</TableHead>
-                            <TableHead className="text-right">Esperado</TableHead>
-                            <TableHead className="text-right">Recebido</TableHead>
-                            <TableHead className="text-right text-destructive">Pendente</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                    {itemProgress.map(item => (
-                        <TableRow key={item.sku}>
-                            <TableCell className="font-mono">{item.sku}</TableCell>
-                            <TableCell className="font-medium">{item.description}</TableCell>
-                            <TableCell className="text-right">{item.expected.toLocaleString()}</TableCell>
-                            <TableCell className="text-right text-green-600 font-bold">{item.received.toLocaleString()}</TableCell>
-                            <TableCell className={cn("text-right font-bold", item.pending > 0 ? "text-destructive" : "text-muted-foreground")}>
-                                {item.pending.toLocaleString()}
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                    </TableBody>
-                </Table>
-            </div>
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline">Fechar</Button>
-                </DialogClose>
-            </DialogFooter>
-        </DialogContent>
-      )}
+      <Dialog open={!!selectedInbound} onOpenChange={(isOpen) => !isOpen && setSelectedInbound(null)}>
+        {selectedInbound && (
+            <DialogContent className="max-w-4xl">
+                <DialogHeader>
+                <DialogTitle>Detalhes do Recebimento - NF {selectedInbound.nfNumber}</DialogTitle>
+                <DialogDescription>
+                    Acompanhe o progresso de cada item individualmente.
+                </DialogDescription>
+                </DialogHeader>
+                <div className="max-h-[60vh] overflow-y-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>SKU</TableHead>
+                                <TableHead>Descrição</TableHead>
+                                <TableHead className="text-right">Esperado</TableHead>
+                                <TableHead className="text-right">Recebido</TableHead>
+                                <TableHead className="text-right text-destructive">Pendente</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                        {itemProgress.map(item => (
+                            <TableRow key={item.sku}>
+                                <TableCell className="font-mono">{item.sku}</TableCell>
+                                <TableCell className="font-medium">{item.description}</TableCell>
+                                <TableCell className="text-right">{item.expected.toLocaleString()}</TableCell>
+                                <TableCell className="text-right text-green-600 font-bold">{item.received.toLocaleString()}</TableCell>
+                                <TableCell className={cn("text-right font-bold", item.pending > 0 ? "text-destructive" : "text-muted-foreground")}>
+                                    {item.pending.toLocaleString()}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                        </TableBody>
+                    </Table>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">Fechar</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }
