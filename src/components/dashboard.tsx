@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { ArrowRight, Clock, Inbox, PackageCheck, PlayCircle, PlusCircle, Trash2, Hash, KeyRound, Truck, SlidersHorizontal, Calendar, Package } from "lucide-react";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
@@ -20,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 
 type Receipt = {
@@ -74,16 +74,16 @@ export default function Dashboard() {
     });
   }
 
-  const getStatusVariant = (status: InboundData['status']): {variant: "default" | "secondary" | "destructive" | "outline", className?: string} => {
+ const getStatusStyles = (status: InboundData['status']): { badge: "default" | "secondary" | "destructive" | "outline", card: string, text: string, icon?: React.ElementType } => {
     switch (status) {
         case 'Pendente':
-            return { variant: 'default' };
+            return { badge: 'default', card: 'bg-muted/60 border-slate-300', text: 'text-slate-500', icon: Clock };
         case 'Recebendo':
-            return { variant: 'secondary' };
+            return { badge: 'secondary', card: 'bg-amber-50 border-amber-300', text: 'text-amber-600', icon: PlayCircle };
         case 'Recebido':
-            return { variant: 'default', className: 'bg-green-600 hover:bg-green-700 text-white' };
+            return { badge: 'default', card: 'bg-green-50 border-green-300', text: 'text-green-700', icon: PackageCheck };
         default:
-            return { variant: 'outline' };
+            return { badge: 'outline', card: 'bg-card', text: 'text-card-foreground' };
     }
   }
 
@@ -105,7 +105,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Quantidade Total em NFs</CardTitle>
-            <PackageCheck className="h-4 w-4 text-muted-foreground" />
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalQuantityReceived.toLocaleString()}</div>
@@ -137,43 +137,59 @@ export default function Dashboard() {
           </Button>
       </div>
       
-      <Card>
-        <CardHeader>
-          <CardTitle>Histórico de Recebimentos</CardTitle>
-          <CardDescription>Lista de todos os recebimentos salvos.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Número da NF</TableHead>
-                <TableHead>Chave de Acesso</TableHead>
-                <TableHead>Placa do Veículo</TableHead>
-                <TableHead>Itens</TableHead>
-                <TableHead>Data de Salvamento</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {inbounds.map((inbound, index) => (
-                <TableRow key={index}>
-                  <TableCell>{inbound.nfNumber}</TableCell>
-                  <TableCell className="font-mono text-xs">{inbound.accessKey}</TableCell>
-                  <TableCell>{inbound.vehiclePlate || 'N/A'}</TableCell>
-                  <TableCell>{inbound.receipts.length}</TableCell>
-                  <TableCell>{new Date(inbound.savedAt).toLocaleString()}</TableCell>
-                  <TableCell>
-                     <Badge variant={getStatusVariant(inbound.status).variant} className={getStatusVariant(inbound.status).className}>{inbound.status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                        {inbound.status !== 'Recebido' && (
-                           <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
-                              <PlayCircle className="mr-2 h-4 w-4" />
-                              {inbound.status === 'Pendente' ? 'Iniciar Recebimento' : 'Continuar'}
-                          </Button>
-                        )}
+      <div>
+        <div className="mb-4">
+            <h2 className="text-2xl font-bold tracking-tight">Histórico de Recebimentos</h2>
+            <p className="text-muted-foreground">Lista de todos os recebimentos salvos.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {inbounds.map((inbound, index) => {
+                 const statusStyles = getStatusStyles(inbound.status);
+                 const StatusIcon = statusStyles.icon || SlidersHorizontal;
+                return (
+                <Card key={index} className={cn("flex flex-col", statusStyles.card)}>
+                    <CardHeader className="pb-4">
+                        <CardTitle className={cn("flex items-center justify-between text-lg", statusStyles.text)}>
+                            <div className="flex items-center gap-2">
+                                <StatusIcon className="h-5 w-5"/>
+                                <span>NF {inbound.nfNumber}</span>
+                            </div>
+                            <Badge variant={statusStyles.badge} className={cn(
+                                inbound.status === "Recebido" && 'bg-green-600 hover:bg-green-700 text-white'
+                            )}>{inbound.status}</Badge>
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-grow space-y-3 text-sm">
+                        <div className="flex items-start gap-3">
+                            <KeyRound className="h-4 w-4 mt-0.5 text-muted-foreground"/>
+                            <div>
+                                <p className="text-muted-foreground text-xs">Chave de Acesso</p>
+                                <p className="font-mono text-xs break-all">{inbound.accessKey}</p>
+                            </div>
+                        </div>
+                         <div className="flex items-center gap-3">
+                            <Truck className="h-4 w-4 text-muted-foreground"/>
+                            <div>
+                                <p className="text-muted-foreground text-xs">Placa do Veículo</p>
+                                <p>{inbound.vehiclePlate || 'N/A'}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Package className="h-4 w-4 text-muted-foreground"/>
+                            <div>
+                                <p className="text-muted-foreground text-xs">Itens</p>
+                                <p>{inbound.receipts.length}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Calendar className="h-4 w-4 text-muted-foreground"/>
+                            <div>
+                                <p className="text-muted-foreground text-xs">Data de Salvamento</p>
+                                <p>{new Date(inbound.savedAt).toLocaleString()}</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                    <CardFooter className="flex items-center justify-end gap-2 border-t pt-4">
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="ghost" size="icon">
@@ -199,21 +215,29 @@ export default function Dashboard() {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {inbounds.length === 0 && (
-                <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                        Nenhum recebimento salvo ainda.
-                    </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+
+                        {inbound.status !== 'Recebido' && (
+                           <Button size="sm" onClick={() => handleStartReceiving(inbound.accessKey)}>
+                              <PlayCircle className="mr-2 h-4 w-4" />
+                              {inbound.status === 'Pendente' ? 'Iniciar' : 'Continuar'}
+                          </Button>
+                        )}
+                  </CardFooter>
+                </Card>
+            )})}
+            {inbounds.length === 0 && (
+                <div className="col-span-1 sm:col-span-2 lg:col-span-3">
+                    <Card className="flex flex-col items-center justify-center h-64 border-dashed">
+                        <CardContent className="text-center text-muted-foreground">
+                            <Inbox className="h-12 w-12 mx-auto mb-4" />
+                            <h3 className="text-lg font-semibold">Nenhum recebimento salvo ainda.</h3>
+                            <p className="text-sm">Clique em "Novo Recebimento" para começar.</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+        </div>
+      </div>
     </div>
   );
 }
