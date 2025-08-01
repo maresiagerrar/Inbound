@@ -209,7 +209,7 @@ export default function Dashboard() {
                             <Progress value={progress} className="h-2" />
                             <div className="flex justify-between text-xs text-muted-foreground">
                                 <span>{`Recebido: ${received.toLocaleString()}`}</span>
-                                <span>{`Total NF: ${expected.toLocaleString()}`}</span>
+                                <span>{`Total: ${expected.toLocaleString()}`}</span>
                             </div>
                         </div>
 
@@ -294,5 +294,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
-    

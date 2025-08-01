@@ -110,7 +110,7 @@ function SKUProgressCard({
                     </div>
                     <div>
                         <p className="font-bold text-lg">{totalExpectedBoxes}</p>
-                        <p className="text-muted-foreground">Total NF</p>
+                        <p className="text-muted-foreground">Total</p>
                     </div>
                 </div>
             </CardContent>
